@@ -68,7 +68,8 @@ test('생일 카드 만들기와 학생 리포트 인쇄', async ({ page }) => {
     const errors = await open(page);
     await openClass(page);
     // 오늘 생일인 학생을 넣어 맨 위에 오는지 확인
-    const today = await page.evaluate(() => { const d = new Date(); return `2015.${d.getMonth() + 1}.${Math.min(d.getDate(), 28)}`; });
+    // 2016년은 윤년이라 2월 29일도 날짜가 있습니다. (예전에는 날을 28일로 잘라 29~31일에 테스트가 실패했습니다)
+    const today = await page.evaluate(() => { const d = new Date(); return `2016.${d.getMonth() + 1}.${d.getDate()}`; });
     await page.fill('#rosterInput', `1 생일친구 ${today} 여 ENFP\n2 이바다 2015.07.21 남 ISTJ`);
     await page.click('#btnRosterLoad');
     await page.click('[data-ctab=birthday]');

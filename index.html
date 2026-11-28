@@ -89,15 +89,23 @@
                 <button type="button" data-mode="student" class="on" role="tab" aria-selected="true">🌱 학생용</button>
                 <button type="button" data-mode="teacher" role="tab" aria-selected="false">🏫 선생님용</button>
             </div>
-            <div class="brand-actions">
-                <select id="langSelect" class="lang-select" aria-label="언어 · Language · 语言 · Ngôn ngữ">
-                    <option value="ko">🌐 한국어</option>
-                    <option value="en">English</option>
-                    <option value="zh">中文</option>
-                    <option value="vi">Tiếng Việt</option>
-                </select>
-                <button type="button" class="brand-install" data-ys-install>📲 앱 설치</button>
-                <button type="button" class="brand-install" data-qr aria-label="QR 코드로 접속">📱 QR</button>
+            <!-- 언어·앱 설치·QR·기록 옮기기·공용 기기 모드를 메뉴 하나로 -->
+            <div class="more-wrap">
+                <button type="button" class="more-btn" id="btnMore" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" aria-label="언어 바꾸기 · 더보기 메뉴">🌐 <span aria-hidden="true">⋯</span></button>
+                <div class="more-menu" id="moreMenu" hidden>
+                    <label class="more-lang"><span id="moreLangLabel">화면 언어</span>
+                        <select id="langSelect" class="lang-select" aria-label="언어 · Language · 语言 · Ngôn ngữ">
+                            <option value="ko">🌐 한국어</option>
+                            <option value="en">English</option>
+                            <option value="zh">中文</option>
+                            <option value="vi">Tiếng Việt</option>
+                        </select>
+                    </label>
+                    <button type="button" class="more-item" data-ys-install id="moreInstall">📲 앱 설치 (홈 화면에 추가)</button>
+                    <button type="button" class="more-item" data-qr id="moreQr">📱 QR로 접속 (교실 화면에 띄우기)</button>
+                    <button type="button" class="more-item kiosk-link" data-backup id="moreBackup">💾 내 기록 옮기기</button>
+                    <button type="button" class="more-item kiosk-link" data-kiosk-on id="moreKiosk">🔒 공용 기기 모드</button>
+                </div>
             </div>
         </div>
         <div class="brand-seal" id="brandSeal">星</div>
@@ -608,7 +616,7 @@
     <!-- 공통 하단: 입력·결과 화면 모두 표시 -->
     <footer class="site-footer">
         <p class="footer-note" id="footerNoteText">별빛 나침반은 나와 친구의 강점을 찾는 자기이해 도구입니다. 가장 중요한 나침반은 나의 선택과 마음가짐이에요!</p>
-        <p class="footer-note copyright">© 2026 엽쌤. All rights reserved. · <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a><span class="install-btn"> · <button type="button">📲 앱 설치</button></span><span class="qr-btn"> · <button type="button" data-qr>📱 QR로 접속</button></span><span class="kiosk-link"> · <button type="button" data-backup>💾 내 기록 옮기기</button></span><span class="kiosk-link"> · <button type="button" data-kiosk-on>🔒 공용 기기 모드</button></span></p>
+        <p class="footer-note copyright">© 2026 엽쌤. All rights reserved. · <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>
     </footer>
 </div>
 

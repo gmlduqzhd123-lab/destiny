@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { open, submitUser } = require('./helpers.cjs');
+const { menu, open, submitUser } = require('./helpers.cjs');
 
 /** 화면에 그린 QR을 카메라처럼 흘려보내는 가짜 카메라 */
 async function fakeCamera(page, text) {
@@ -83,7 +83,7 @@ test('기록을 파일로 내보내 새 기기에서 불러오면 일기·도감
     await open(p2);
     const dialogs = [];
     p2.on('dialog', d => { dialogs.push(d.message()); d.accept(); });
-    await p2.locator('footer [data-backup]').click();
+    await menu(p2, 'moreBackup');
     await expect(p2.locator('#backupNow')).toContainText('아직 저장된 기록이 없어요');
     await p2.setInputFiles('#backupFile', file);
     await expect(p2.locator('#backupResult')).toContainText('새 일기 1일');
@@ -101,7 +101,7 @@ test('기록을 파일로 내보내 새 기기에서 불러오면 일기·도감
 
 test('앱 파일이 아니면 불러오지 않고, 공용 기기 모드에서는 쓸 수 없다', async ({ page }) => {
     await open(page);
-    await page.locator('footer [data-backup]').click();
+    await menu(page, 'moreBackup');
     // 한글이 든 경로는 일부 브라우저 환경에서 파일을 못 읽으므로 영문 임시 경로를 씁니다.
     const bad = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sc-')), 'bad.json');
     fs.writeFileSync(bad, JSON.stringify({ hello: 'world' }));
@@ -109,9 +109,12 @@ test('앱 파일이 아니면 불러오지 않고, 공용 기기 모드에서는
     await expect(page.locator('#backupResult')).toContainText('백업 파일이 아니에요');
     await page.click('#backupClose');
     page.on('dialog', d => d.accept());
-    await page.locator('.kiosk-link [data-kiosk-on]').click();
+    await menu(page, 'moreKiosk');
     await expect(page.locator('body')).toHaveClass(/kiosk/);
-    await expect(page.locator('footer [data-backup]')).toBeHidden();
+    await page.click('#btnMore');
+    await expect(page.locator('#moreBackup')).toBeHidden();
+    await expect(page.locator('#moreKiosk')).toBeHidden();
+    await page.click('#btnMore');
     await page.evaluate(() => Backup.open());
     await expect(page.locator('#toast')).toContainText('공용 기기 모드에서는');
     await expect(page.locator('#backupModal')).toBeHidden();

@@ -20,4 +20,16 @@ async function submitUser(page, user) {
     await page.waitForSelector('#resultView', { state: 'visible' });
 }
 
-module.exports = { open, fillUser, submitUser };
+/** 🌐 ⋯ 더보기 메뉴를 열고 항목을 누릅니다 (moreBackup · moreKiosk · moreQr · moreInstall). */
+async function menu(page, itemId) {
+    if (await page.locator('#moreMenu').isHidden()) await page.click('#btnMore');
+    await page.click('#' + itemId);
+}
+
+/** 더보기 메뉴에서 화면 언어를 바꿉니다. */
+async function setLang(page, lang) {
+    if (await page.locator('#moreMenu').isHidden()) await page.click('#btnMore');
+    await page.selectOption('#langSelect', lang);
+}
+
+module.exports = { open, fillUser, submitUser, menu, setLang };

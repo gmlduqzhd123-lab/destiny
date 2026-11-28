@@ -29,7 +29,7 @@ const Tarot = (() => {
     function renderSpreadButtons() {
         const map = spreadsMap();
         $('spreadSelect').innerHTML = Object.entries(map).map(([k, v]) =>
-            `<button type="button" data-spread="${k}" class="${k === ctx.spread ? 'on' : ''}">${v.label}<br><span style="font-weight:400;font-size:0.7rem;">${v.desc}</span></button>`).join('');
+            `<button type="button" data-spread="${k}" class="${k === ctx.spread ? 'on' : ''}">${v.label}<br><span style="font-weight:400;font-size:0.75rem;">${v.desc}</span></button>`).join('');
         $('spreadSelect').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
             ctx.spread = b.dataset.spread;
             $('spreadSelect').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
@@ -116,7 +116,7 @@ const Tarot = (() => {
                 pickedLines,
                 `💡 종합 메시지: ${sumText}`
             ].filter(Boolean).join('\n');
-            items.push(`<div class="tarot-item" role="button" tabindex="0" data-copy="${escapeHtml(copyPayload)}" style="cursor:pointer;" title="터치하면 글쓰기 씨앗과 리딩 요약이 복사됩니다"><div class="hd"><span class="pos">${ctx.mode === 'student' ? '별빛 종합 메시지 · 이야기 씨앗' : '종합 리딩'}</span><small class="copy-hint" style="float:right;font-weight:400;font-size:0.72rem;color:var(--muted);">📋 터치하여 복사</small></div><div class="tx">${sumText}</div></div>`);
+            items.push(`<div class="tarot-item" role="button" tabindex="0" data-copy="${escapeHtml(copyPayload)}" style="cursor:pointer;" title="터치하면 글쓰기 씨앗과 리딩 요약이 복사됩니다"><div class="hd"><span class="pos">${ctx.mode === 'student' ? '별빛 종합 메시지 · 이야기 씨앗' : '종합 리딩'}</span><small class="copy-hint" style="float:right;font-weight:400;font-size:0.75rem;color:var(--muted);">📋 터치하여 복사</small></div><div class="tx">${sumText}</div></div>`);
         }
         $('tarotReading').innerHTML = (ctx.question.trim() ? `<p class="small muted" style="margin:0 0 8px;">주제·질문 · ${escapeHtml(ctx.question.trim())}</p>` : '') + items.join('');
         $('deckGuide').textContent = ctx.flipped.size === pos.length ? '카드가 전하는 이야기를 읽어 보세요.' : '남은 카드도 뒤집어 보세요.';
