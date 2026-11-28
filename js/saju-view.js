@@ -33,7 +33,7 @@ const SajuView = (() => {
         const topic = currentEduTopic();
         if (!topic) return;
         document.querySelectorAll('#eduTabs button').forEach(b => b.classList.toggle('on', b.dataset.edu === st().eduTab));
-        $('eduBody').innerHTML = `<h4><span>${topic.title}</span><small class="copy-hint" style="float:right;font-weight:500;font-size:0.72rem;color:var(--muted);">📋 터치하여 판서 요약 복사</small></h4>${topic.body}`;
+        $('eduBody').innerHTML = `<h4><span>${topic.title}</span><small class="copy-hint" style="float:right;font-weight:500;font-size:0.75rem;color:var(--muted);">📋 터치하여 판서 요약 복사</small></h4>${topic.body}`;
     }
 
     function renderCross() {

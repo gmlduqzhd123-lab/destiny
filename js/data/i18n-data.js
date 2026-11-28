@@ -74,6 +74,12 @@ const I18nData = {
         ['#tabLabelCompat', 'text', { en: 'Friends', zh: '友情', vi: 'Bạn bè' }],
         ['#tabLabelTarot', 'text', { en: 'Cards', zh: '卡片', vi: 'Thẻ' }],
         ['#tabLabelJournal', 'text', { en: 'Diary', zh: '日记', vi: 'Nhật ký' }],
+        ['#btnMore', 'aria', { en: 'Language and more', zh: '语言与更多', vi: 'Ngôn ngữ và thêm' }],
+        ['#moreLangLabel', 'text', { en: 'Language', zh: '界面语言', vi: 'Ngôn ngữ' }],
+        ['#moreInstall', 'text', { en: '📲 Install app (add to home screen)', zh: '📲 安装应用（添加到主屏幕）', vi: '📲 Cài ứng dụng (thêm vào màn hình chính)' }],
+        ['#moreQr', 'text', { en: '📱 Open with QR (show on class screen)', zh: '📱 扫码打开（投到教室屏幕）', vi: '📱 Mở bằng mã QR (chiếu lên màn hình lớp)' }],
+        ['#moreBackup', 'text', { en: '💾 Move my records', zh: '💾 转移我的记录', vi: '💾 Chuyển dữ liệu của tôi' }],
+        ['#moreKiosk', 'text', { en: '🔒 Shared device mode', zh: '🔒 公用设备模式', vi: '🔒 Chế độ máy dùng chung' }],
         ['#footerNoteText', 'text', {
             en: 'Star Compass is a self-discovery tool for finding your and your friends’ strengths. Your own choices are the most important compass!',
             zh: '星光罗盘是发现自己和朋友优点的自我了解工具。最重要的罗盘是你的选择和心态！',

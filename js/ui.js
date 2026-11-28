@@ -47,5 +47,28 @@ const UI = (() => {
         return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    return { $, toast, appUrl, escapeHtml, copyText, shareOrCopy, dateLabel };
+    // ---------- 🌐 ⋯ 더보기 메뉴 (언어·앱 설치·QR·기록 옮기기·공용 기기 모드) ----------
+    function setMenu(open, focusBack) {
+        const menu = $('moreMenu'), btn = $('btnMore');
+        if (!menu) return;
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        if (open) (menu.querySelector('select, button:not([hidden])') || menu).focus();
+        else if (focusBack) btn.focus();
+    }
+
+    function initMoreMenu() {
+        const menu = $('moreMenu'), btn = $('btnMore');
+        if (!menu) return;
+        btn.addEventListener('click', () => setMenu(menu.hidden));
+        // 항목을 고르면 메뉴를 닫습니다 (각 항목의 동작은 원래 모듈이 처리).
+        menu.addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
+        $('langSelect').addEventListener('change', () => setMenu(false, true));
+        document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.more-wrap')) setMenu(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false, true); });
+    }
+
+    if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', initMoreMenu);
+
+    return { $, toast, appUrl, escapeHtml, copyText, shareOrCopy, dateLabel, setMenu };
 })();

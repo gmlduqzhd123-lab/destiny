@@ -240,9 +240,16 @@ const App = (() => {
 
         $('todayDate').textContent = `${dateLabel(new Date())} · ${tp.stem.hanja}${tp.branch.hanja}일`;
         $('dayHanja').textContent = g.hanja;
-        $('dayName').textContent = `오늘은 ${g.name}(${g.hanja})의 날`;
         $('dayKw').textContent = g.kw;
-        $('dayPlain').textContent = `한 줄 요약 · ${plainMap[t.godKey]}`;
+        if (isTeacher()) {
+            // 선생님: 전통 용어(십신)를 제목으로, 쉬운 말은 한 줄 요약으로
+            $('dayName').textContent = `오늘은 ${g.name}(${g.hanja})의 날`;
+            $('dayPlain').textContent = `한 줄 요약 · ${plainMap[t.godKey]}`;
+        } else {
+            // 학생: 쉬운 말을 큰 제목으로, 어려운 한자어는 작은 이름표로
+            $('dayName').textContent = `오늘은 ${plainMap[t.godKey]}!`;
+            $('dayPlain').textContent = `오늘의 기운 이름 · ${g.name}(${g.hanja})`;
+        }
         $('todayText').textContent = gt.day[tone];
 
         const notes = [];

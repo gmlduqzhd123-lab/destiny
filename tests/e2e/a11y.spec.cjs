@@ -1,7 +1,7 @@
 // ♿ 접근성 점검(axe-core): 주요 화면에서 심각(serious)·치명(critical) 위반이 없어야 합니다.
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const { open, submitUser } = require('./helpers.cjs');
+const { menu, open, setLang, submitUser } = require('./helpers.cjs');
 
 const AXE = path.join(path.dirname(require.resolve('axe-core')), 'axe.min.js');
 
@@ -60,7 +60,7 @@ test('도감 QR·기록 옮기기·24절기 창', async ({ page }) => {
     await page.click('#btnDexQr');
     await audit(page, '도감 QR 창');
     await page.click('#dexQrClose');
-    await page.locator('footer [data-backup]').click();
+    await menu(page, 'moreBackup');
     await audit(page, '기록 옮기기 창');
     await page.click('#backupClose');
     await page.locator('#simCard [data-open-sim], [data-open-sim]:visible').first().click();
@@ -70,12 +70,12 @@ test('도감 QR·기록 옮기기·24절기 창', async ({ page }) => {
 
 test('다른 언어 화면과 공용 기기 모드', async ({ page }) => {
     await open(page);
-    await page.selectOption('#langSelect', 'en');
+    await setLang(page, 'en');
     await submitUser(page);
     await audit(page, 'English 결과 화면');
-    await page.selectOption('#langSelect', 'ko');
+    await setLang(page, 'ko');
     page.on('dialog', d => d.accept());
-    await page.locator('.kiosk-link [data-kiosk-on]').click();
+    await menu(page, 'moreKiosk');
     await expect(page.locator('body')).toHaveClass(/kiosk/);
     await audit(page, '공용 기기 모드');
 });

@@ -1,6 +1,6 @@
 // 공용 기기(교실 태블릿) 모드: 정보가 기기에 남지 않고, 다음 사람이 앞 사람 정보를 볼 수 없어야 합니다.
 const { test, expect } = require('@playwright/test');
-const { open, submitUser } = require('./helpers.cjs');
+const { menu, open, submitUser } = require('./helpers.cjs');
 
 const storageDump = page => page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
 
@@ -12,7 +12,7 @@ test('켜면 기억된 정보를 지우고, 결과를 봐도 이름·생일이 �
     await page.click('#btnReset');
     const dialogs = [];
     page.on('dialog', d => { dialogs.push(d.message()); d.accept(); });
-    await page.click('.kiosk-link [data-kiosk-on]');
+    await menu(page, 'moreKiosk');
     await expect.poll(() => dialogs.length).toBe(2); // 켜기 확인 + 남은 일기 지우기 확인
     expect(dialogs[1]).toContain('1명분');
     await expect(page.locator('#kioskBar')).toBeVisible();
