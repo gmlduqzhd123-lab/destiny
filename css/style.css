@@ -1054,3 +1054,20 @@ body[data-mode="student"] .day-head .hanja { font-size: 1.5rem; opacity: 0.85; }
 body[data-mode="student"] .day-head .name { font-size: 1.28rem; line-height: 1.45; margin-top: 6px; word-break: keep-all; }
 body[data-mode="student"] .day-head .plain { background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; padding: 4px 12px; }
 .more-lang > span { white-space: nowrap; }
+
+/* 엽쌤 공통: 맨 윗줄 설치·QR (더보기 메뉴 옆) */
+.ys-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ys-top-btn {
+    min-height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--text, #f4efe3);
+    font: inherit; font-size: 0.85rem; font-weight: 800;
+}
+@media (max-width: 560px) {
+    .ys-wide { display: none; }
+    .top-bar { gap: 6px; }
+    .ys-tools { gap: 4px; }
+    .ys-top-btn { padding: 0 9px; font-size: 0.8rem; }
+    .more-btn { min-width: 44px; padding: 0 10px; }
+    .mode-switch button { padding: 0 9px; font-size: 0.8rem; }
+}
+@media print { .ys-tools .ys-top-btn { display: none; } }
