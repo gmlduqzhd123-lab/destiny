@@ -20,6 +20,7 @@ const APP_SHELL = [
     "./js/print.js",
     "./js/birthday-card.js",
     "./js/classroom-logic.js",
+    "./js/roster-vault.js",
     "./js/classroom.js",
     "./js/vendor/qrcode-generator.js",
     "./js/scanner.js",

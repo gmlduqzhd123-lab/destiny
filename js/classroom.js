@@ -5,7 +5,6 @@
  */
 const Classroom = (() => {
     const $ = id => document.getElementById(id);
-    const STORE_ROSTER = 'starcompass_roster_v1';
     const SAMPLE = [
         '번호\t이름\t생년월일\t성별\tMBTI',
         '1\t김하늘\t2015.03.04\t여\tENFP',
@@ -23,14 +22,85 @@ const Classroom = (() => {
     const st = { people: [], errors: [], seed: 1, groups: null, from: 'input', bday: null };
     const esc = s => App.escapeHtml(s == null ? '' : s);
 
-    function readSaved() {
-        try { return JSON.parse(localStorage.getItem(STORE_ROSTER)); } catch (e) { return null; }
+    // ---------- 명단 보관 (js/roster-vault.js: 보관 기간 · 잠금 비밀번호) ----------
+    function vaultStatus(rec) {
+        if (!rec) { $('rosterVaultStatus').textContent = ''; return; }
+        const until = RosterVault.untilLabel(new Date(rec.until));
+        $('rosterVaultStatus').textContent = `💾 이 기기에 저장됨 · ${rec.lock ? '🔒 잠금' : '잠금 없음'} · ${until}까지 보관`;
     }
 
-    function writeSaved(text) {
+    let saving = Promise.resolve();
+    function persist() {
+        const text = $('rosterInput').value;
+        if (!$('rosterSave').checked || !st.people.length) {
+            if (!$('rosterSave').checked) { RosterVault.remove(); vaultStatus(null); }
+            return saving;
+        }
+        saving = RosterVault.save(text, { days: +$('rosterDays').value, pass: $('rosterPass').value })
+            .then(rec => vaultStatus(rec))
+            .catch(e => { App.toast(e.message || '명단을 저장하지 못했어요.'); });
+        return saving;
+    }
+
+    function showSaveOpts() {
+        $('rosterSaveOpts').hidden = !$('rosterSave').checked;
+        if (!RosterVault.canLock()) { $('rosterPass').disabled = true; $('rosterPass').placeholder = '이 브라우저에서는 잠금을 쓸 수 없어요'; }
+    }
+
+    function restoreSaved() {
+        const r = RosterVault.read();
+        $('rosterUnlock').hidden = true;
+        if (r.state === 'expired') App.toast('보관 기간이 지나 이 기기에 저장된 명단을 지웠어요.');
+        if (r.state === 'open' && !$('rosterInput').value) {
+            $('rosterInput').value = r.rec.text;
+            $('rosterSave').checked = true;
+            $('rosterDays').value = String(daysLeftOption(r.until));
+            showSaveOpts();
+            loadRoster(true);
+            vaultStatus(r.rec);
+        }
+        if (r.state === 'locked' && !$('rosterInput').value) {
+            $('rosterUnlockUntil').textContent = RosterVault.untilLabel(r.until);
+            $('rosterUnlock').hidden = false;
+        }
+    }
+
+    function daysLeftOption(until) {
+        const left = (until - new Date()) / 86400000;
+        return left > 31 ? 180 : left > 8 ? 30 : 7;
+    }
+
+    async function unlock() {
+        const r = RosterVault.read();
+        if (r.state !== 'locked') { $('rosterUnlock').hidden = true; return; }
+        const pass = $('rosterUnlockPass').value;
         try {
-            if (text) localStorage.setItem(STORE_ROSTER, JSON.stringify({ text })); else localStorage.removeItem(STORE_ROSTER);
-        } catch (e) { /* 저장이 막힌 기기 */ }
+            const text = await RosterVault.unseal(r.rec, pass);
+            $('rosterInput').value = text;
+            $('rosterSave').checked = true;
+            $('rosterPass').value = pass; // 다시 저장해도 계속 잠기도록
+            $('rosterDays').value = String(daysLeftOption(r.until));
+            $('rosterUnlockPass').value = '';
+            $('rosterUnlock').hidden = true;
+            showSaveOpts();
+            loadRoster(true);
+            vaultStatus(r.rec);
+            App.toast(`🔓 명단을 열었어요. ${st.people.length}명`);
+            switchTab('groups');
+        } catch (e) {
+            App.toast(e.message);
+            $('rosterUnlockPass').select();
+        }
+    }
+
+    function forgetSaved() {
+        if (!window.confirm('이 기기에 저장된 명단을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+        RosterVault.remove();
+        $('rosterUnlock').hidden = true;
+        $('rosterSave').checked = false;
+        showSaveOpts();
+        vaultStatus(null);
+        App.toast('저장된 명단을 지웠어요.');
     }
 
     // ---------- 화면 열기·닫기 ----------
@@ -41,12 +111,7 @@ const Classroom = (() => {
         $('tabbar').style.display = 'none';
         $('classView').style.display = 'block';
         document.body.classList.add('class-mode');
-        const saved = readSaved();
-        if (saved && saved.text && !$('rosterInput').value) {
-            $('rosterInput').value = saved.text;
-            $('rosterSave').checked = true;
-            loadRoster(true);
-        }
+        restoreSaved();
         switchTab(st.people.length ? 'groups' : 'roster');
         window.scrollTo({ top: 0 });
     }
@@ -82,7 +147,7 @@ const Classroom = (() => {
         st.errors = r.errors;
         st.groups = null;
         $('groupOut').innerHTML = '';
-        if ($('rosterSave').checked && st.people.length) writeSaved(text); else if (!$('rosterSave').checked) writeSaved(null);
+        persist();
         renderRoster();
         document.querySelectorAll('.class-empty').forEach(el => { el.hidden = st.people.length > 0; });
         if (!silent) App.toast(st.people.length ? `👩‍🏫 ${st.people.length}명을 불러왔어요.` : '불러온 학생이 없어요. 형식을 확인해 주세요.');
@@ -109,7 +174,10 @@ const Classroom = (() => {
         if (!window.confirm('명렬표와 이 기기에 저장한 명단을 지울까요?')) return;
         $('rosterInput').value = '';
         $('rosterSave').checked = false;
-        writeSaved(null);
+        $('rosterPass').value = '';
+        showSaveOpts();
+        RosterVault.remove();
+        vaultStatus(null);
         st.people = [];
         st.errors = [];
         st.groups = null;
@@ -317,9 +385,18 @@ const Classroom = (() => {
         $('btnRosterLoad').addEventListener('click', () => loadRoster());
         $('btnRosterClear').addEventListener('click', clearRoster);
         $('rosterSave').addEventListener('change', e => {
-            if (e.target.checked && st.people.length) { writeSaved($('rosterInput').value); App.toast('이 기기에 명단을 저장했어요. 공용 기기에서는 저장하지 마세요.'); }
-            if (!e.target.checked) writeSaved(null);
+            showSaveOpts();
+            persist();
+            if (e.target.checked && st.people.length) App.toast('이 기기에 명단을 저장했어요. 공용 기기에서는 저장하지 마세요.');
         });
+        $('rosterDays').addEventListener('change', persist);
+        $('btnRosterSaveNow').addEventListener('click', () => {
+            if (!st.people.length) { App.toast('먼저 명단을 불러와 주세요.'); return; }
+            persist().then(() => App.toast($('rosterPass').value ? '🔒 잠금 비밀번호로 명단을 저장했어요.' : '💾 명단을 저장했어요.'));
+        });
+        $('btnRosterUnlock').addEventListener('click', unlock);
+        $('rosterUnlockPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
+        $('btnRosterForget').addEventListener('click', forgetSaved);
         $('btnMakeGroups').addEventListener('click', () => makeGroups(false));
         $('btnShuffleGroups').addEventListener('click', () => makeGroups(true));
         $('btnCopyGroups').addEventListener('click', () => {

@@ -548,7 +548,26 @@
                 <h3 class="card-title"><span>명렬표 붙여 넣기</span><span class="sub" id="rosterSummary"></span></h3>
                 <p class="small" style="margin-top:0;">엑셀·한글 표에서 <b>번호 · 이름 · 생년월일 · 성별 · MBTI</b> 순서로 복사해 붙여 넣으세요. 성별·MBTI는 비워도 되고, 음력 생일은 날짜 앞에 <b>음</b>을 붙여 주세요. (예: <code>5 정이슬 음 2015.1.15 여</code>)</p>
                 <textarea id="rosterInput" rows="8" placeholder="1&#9;김하늘&#9;2015.03.04&#9;여&#9;ENFP&#10;2&#9;이바다&#9;2015.07.21&#9;남&#9;ISTJ" spellcheck="false"></textarea>
+                <div class="roster-unlock" id="rosterUnlock" hidden>
+                    <p class="small" style="margin:0 0 8px;">🔒 이 기기에 <b>잠긴 명단</b>이 저장되어 있어요 (<span id="rosterUnlockUntil"></span>까지 보관).</p>
+                    <div class="flex-row">
+                        <input type="password" id="rosterUnlockPass" placeholder="잠금 비밀번호" autocomplete="current-password" aria-label="잠금 비밀번호">
+                        <button type="button" class="btn btn-gold btn-sm" id="btnRosterUnlock" style="flex:0 0 auto;">명단 열기</button>
+                    </div>
+                    <button type="button" class="link-btn" id="btnRosterForget">비밀번호를 잊었어요 · 저장된 명단 지우기</button>
+                </div>
                 <label class="check"><input type="checkbox" id="rosterSave"> 이 기기에 명단 저장하기 (선생님 개인 기기에서만)</label>
+                <div class="roster-save-opts" id="rosterSaveOpts" hidden>
+                    <label class="opt-row"><span>보관 기간</span>
+                        <select id="rosterDays" class="sub-select"><option value="7">7일</option><option value="30" selected>30일</option><option value="180">6개월 (한 학기)</option></select>
+                    </label>
+                    <label class="opt-row"><span>잠금 비밀번호 <small class="muted">(선택)</small></span>
+                        <input type="password" id="rosterPass" autocomplete="new-password" placeholder="비워 두면 잠그지 않아요" maxlength="64">
+                    </label>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnRosterSaveNow">이 설정으로 저장</button>
+                    <p class="small muted" style="margin:8px 0 0;">보관 기간이 지나면 저절로 지워져요. 비밀번호는 저장하지 않으니, 잊으면 명단을 다시 붙여 넣어야 해요. 6자 이상을 권해요.</p>
+                </div>
+                <p class="small roster-vault-status" id="rosterVaultStatus" role="status" aria-live="polite"></p>
                 <div class="btn-row">
                     <button type="button" class="btn btn-gold" id="btnRosterLoad">명단 불러오기</button>
                     <button type="button" class="btn btn-ghost" id="btnRosterSample">예시 명단</button>
@@ -770,6 +789,7 @@
 <script src="js/print.js"></script>
 <script src="js/birthday-card.js"></script>
 <script src="js/classroom-logic.js"></script>
+<script src="js/roster-vault.js"></script>
 <script src="js/classroom.js"></script>
 <script src="js/scanner.js"></script>
 <script src="js/dex.js"></script>

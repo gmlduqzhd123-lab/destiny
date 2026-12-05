@@ -1153,3 +1153,12 @@ html:has(body.result-mode) { scroll-padding-bottom: 96px; }
 .dash-tile.primary { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); }
 .dash-tile:hover, .dash-tile:focus-visible { border-color: var(--gold); }
 body:has(#stickyStart:not([hidden])) .toast { bottom: 104px; }
+
+/* 🔐 명렬표 보관 설정 */
+.roster-save-opts { margin: 4px 0 12px; padding: 12px; border: 1px dashed var(--line); border-radius: 10px; display: grid; gap: 10px; }
+.roster-save-opts[hidden] { display: none; }
+.opt-row { display: grid; gap: 6px; font-size: 0.88rem; color: var(--text); }
+.opt-row input { min-height: 44px; }
+.roster-unlock { margin: 0 0 12px; padding: 12px; border: 1px solid var(--gold-deep); border-radius: 10px; background: rgba(255, 209, 102, 0.06); }
+.roster-unlock[hidden] { display: none; }
+.roster-vault-status { color: var(--gold); margin: 4px 0 10px; min-height: 1em; }
