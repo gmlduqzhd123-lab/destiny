@@ -1,6 +1,6 @@
 // 🎴 별빛 도감 카드(Canvas)와 🏫 선생님용 화면의 세부 동작
 const { test, expect } = require('@playwright/test');
-const { open, submitUser } = require('./helpers.cjs');
+const { open, submitUser, unfold } = require('./helpers.cjs');
 
 /** 캔버스에서 서로 다른 색이 몇 가지인지 대략 셉니다 (빈 캔버스면 1). */
 const canvasColors = page => page.evaluate(() => {
@@ -14,6 +14,7 @@ const canvasColors = page => page.evaluate(() => {
 test('도감 카드가 그려지고, 도장을 찍고 지울 수 있고, 이미지로 저장된다', async ({ page }) => {
     const errors = await open(page);
     await submitUser(page);
+    await unfold(page, 'keepsake');
     await page.locator('#keepsakeCanvas').scrollIntoViewIfNeeded();
     await expect.poll(async () => (await canvasColors(page)).colors).toBeGreaterThan(5);
     const before = await canvasColors(page);
@@ -22,7 +23,7 @@ test('도감 카드가 그려지고, 도장을 찍고 지울 수 있고, 이미�
     await page.click('#sealPalette [data-seal="友"]');
     await expect(page.locator('#toast')).toContainText('도장을 찍어');
     const box = await page.locator('#keepsakeCanvas').boundingBox();
-    await page.mouse.click(box.x + box.width * 0.7, box.y + box.height * 0.3);
+    await page.locator('#keepsakeCanvas').click({ position: { x: box.width * 0.7, y: box.height * 0.3 } });
     await expect.poll(async () => (await canvasColors(page)).sum).not.toBe(before.sum);
     await page.click('#btnClearSeals');
     await expect.poll(async () => (await canvasColors(page)).sum).toBe(before.sum);
@@ -65,6 +66,7 @@ test('선생님용: 모드는 다시 열어도 유지되고, 풀이 어조·수�
 
     await page.click('[data-tab=saju]');
     await expect(page.locator('#pillarGrid .pillar-cap').nth(1)).toHaveText('일주(日)');
+    await unfold(page, 'edu');
     for (const t of ['gapja', 'solar', 'lunar']) {
         await page.click(`#eduTabs [data-edu=${t}]`);
         await expect(page.locator(`#eduTabs [data-edu=${t}]`)).toHaveClass(/on/);

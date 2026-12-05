@@ -191,6 +191,8 @@ const SajuView = (() => {
     }
 
     function bind() {
+        // 접혀 있던 10년 흐름을 펼치면 지금 칸이 가운데 오게
+        document.addEventListener('fold:open', e => { if (e.target.id === 'flowCard') requestAnimationFrame(centerFlow); });
         document.querySelectorAll('#eduTabs button').forEach(b => b.addEventListener('click', () => {
             st().eduTab = b.dataset.edu;
             renderEduTopic();

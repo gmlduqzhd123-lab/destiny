@@ -2,7 +2,7 @@
 // - 누르는 것(버튼·링크·입력 칸)은 가로·세로 44px 이상
 // - 보이는 글자는 12px 이상
 const { test, expect } = require('@playwright/test');
-const { open, submitUser } = require('./helpers.cjs');
+const { open, submitUser, unfold, unfoldAll } = require('./helpers.cjs');
 
 const MIN_TAP = 44;
 const MIN_FONT = 12;
@@ -47,6 +47,8 @@ test('학생용 첫 화면·더보기 메뉴·결과 다섯 탭', async ({ page 
     await page.click('#omiCup');
     await expect(page.locator('#omiResult')).toBeVisible();
     await check(page, '오늘 탭');
+    await unfoldAll(page);
+    await check(page, '오늘 탭 (모두 펼침)');
     for (const tab of ['saju', 'compat', 'tarot', 'journal']) {
         await page.click(`[data-tab=${tab}]`);
         if (tab === 'compat') {
@@ -61,6 +63,8 @@ test('학생용 첫 화면·더보기 메뉴·결과 다섯 탭', async ({ page 
             for (const w of await page.locator('.card-wrapper').all()) await w.click();
         }
         await check(page, `${tab} 탭`);
+        await unfoldAll(page);
+        await check(page, `${tab} 탭 (모두 펼침)`);
     }
 });
 
@@ -71,6 +75,7 @@ test('선생님용 결과 화면과 우리 반 도구', async ({ page }) => {
     await submitUser(page, { name: '김선생', birth: '1988.07.01' });
     for (const tab of ['today', 'saju', 'compat', 'journal']) {
         await page.click(`[data-tab=${tab}]`);
+        await unfoldAll(page);
         await check(page, `선생님 ${tab} 탭`);
     }
     await page.click('#btnReset');
@@ -99,6 +104,8 @@ test('창(도감 QR·기록 옮기기·용어 풀이·24절기)과 공용 기기
     await page.click('#moreBackup');
     await check(page, '기록 옮기기 창');
     await page.click('#backupClose');
+    await page.click('[data-tab=saju]');
+    await unfold(page, 'flow');
     await page.locator('[data-open-sim]:visible').first().click();
     await expect(page.locator('#simView')).toBeVisible();
     await check(page, '24절기 태양 여행');

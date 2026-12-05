@@ -32,4 +32,16 @@ async function setLang(page, lang) {
     await page.selectOption('#langSelect', lang);
 }
 
-module.exports = { open, fillUser, submitUser, menu, setLang };
+/** 접힌 결과 카드를 사람이 하듯 제목의 '펼치기'를 눌러 펼칩니다. */
+async function unfold(page, key) {
+    const card = page.locator(`[data-fold="${key}"]`);
+    if (await card.evaluate(c => c.classList.contains('folded'))) await card.locator('.fold-btn').click();
+}
+
+/** 지금 보이는 탭의 접힌 카드를 모두 펼칩니다. */
+async function unfoldAll(page) {
+    const folded = page.locator('.tab-panel.on .card.folded > .card-title .fold-btn:visible');
+    for (let n = await folded.count(); n > 0; n = await folded.count()) await folded.first().click();
+}
+
+module.exports = { open, fillUser, submitUser, menu, setLang, unfold, unfoldAll };

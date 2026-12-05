@@ -99,6 +99,8 @@ const Reader = (() => {
             btn.addEventListener('click', e => {
                 e.stopPropagation();
                 if (activeBtn === btn) { stop(); return; }
+                // 접힌 카드는 펼친 뒤 읽습니다.
+                if (typeof Fold !== 'undefined' && card.dataset.fold) Fold.open(card);
                 speak(textOf(card), btn);
             });
             title.appendChild(btn);

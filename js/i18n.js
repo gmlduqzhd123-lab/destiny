@@ -94,6 +94,7 @@ const I18n = (() => {
         renderTeaser();
         renderSummary();
         if (typeof Reader !== 'undefined') Reader.relabel();
+        if (typeof Fold !== 'undefined') Fold.relabel();
     }
 
     function setLang(next, persist = true) {

@@ -112,6 +112,9 @@ const App = (() => {
         $('labelLove').textContent = teacher ? '소통 · 동료·학부모운' : '교우 · 우정운';
         $('labelMoney').textContent = teacher ? '활력 · 재충전운' : '탐구 · 창의운';
         $('labelWork').textContent = teacher ? '수업 · 학급경영운' : '배움 · 집중운';
+        $('miniLabelLove').textContent = teacher ? '소통' : '우정';
+        $('miniLabelMoney').textContent = teacher ? '활력' : '탐구';
+        $('miniLabelWork').textContent = teacher ? '수업' : '배움';
 
         $('adviceCardTitle').textContent = teacher ? '선생님 성향 맞춤 조언' : 'MBTI 맞춤 조언과 오늘의 다짐';
         $('missionLabel').textContent = teacher ? '오늘의 교단 힐링 미션' : '오늘의 작은 실천';
@@ -155,6 +158,7 @@ const App = (() => {
 
         renderSealPalette();
         renderTeaser();
+        Fold.setMode(state.mode);
         Form.syncMbti();
         Tarot.setMode(state.mode);
         Journal.setMode(state.mode);
@@ -224,6 +228,8 @@ const App = (() => {
         const cap = key[0].toUpperCase() + key.slice(1);
         $('score' + cap).textContent = v + '점';
         $('bar' + cap).style.width = v + '%';
+        $('miniScore' + cap).textContent = v;
+        $('miniBar' + cap).style.width = v + '%';
     }
 
     const EL_CLASS = el => 'el-' + el;
@@ -341,7 +347,9 @@ const App = (() => {
         const plainMap = isTeacher() && ExtraData.teacherPlain ? ExtraData.teacherPlain : ExtraData.plain;
         $('omiHanja').innerHTML = gr.hanja.split('').join('<br>');
         $('omiGrade').innerHTML = `${gr.name}(${gr.hanja})<small>${gr.desc}</small>`;
-        $('omiPlain').textContent = `오늘은 ${plainMap[t.godKey]}이에요.` + (gr.name === '신중' ? ' 아래 전화위복 풀이도 꼭 읽어 보세요!' : '');
+        // 오늘의 한 줄은 바로 아래 요약 카드 제목에 있으므로 여기서는 되풀이하지 않습니다.
+        $('omiPlain').textContent = gr.name === '신중' ? '아래 요약 카드의 전화위복 풀이도 꼭 읽어 보세요!' : '';
+        $('omiPlain').hidden = gr.name !== '신중';
         $('omiChips').innerHTML = [
             `<i class="color-dot" style="background:${e.hex}"></i>행운의 색 ${e.color.split(' · ')[0]}`,
             `행운의 숫자 ${e.numbers.split(', ')[0]}`,
@@ -482,6 +490,7 @@ const App = (() => {
         $('compatResult').style.display = 'none';
         $('reframeText').style.display = 'none';
         $('btnReframe').style.display = '';
+        Fold.reset();
         renderAll();
         switchTab('today');
     }
@@ -542,13 +551,15 @@ const App = (() => {
         $('btnSelfBdaySave').addEventListener('click', () => BirthdayCard.download($('selfBdayCanvas'), `생일카드_${state.user.name}.png`));
         $('btnSelfBdayClose').addEventListener('click', () => { $('bdayModal').hidden = true; });
         $('bdayModal').addEventListener('click', e => { if (e.target === $('bdayModal')) $('bdayModal').hidden = true; });
-        $('quoteCard').addEventListener('click', () => {
+        const copyQuote = () => {
             const q = todayQuote();
             const head = isTeacher() ? '[🏫 오늘의 학급·조회 명언]' : '[🌟 오늘의 별빛 명언]';
             const tipLabel = isTeacher() ? '💡 아침 조회·알림장 한마디' : '🌱 생각 씨앗';
             const msg = `${head}\n${q.hanmun} (${q.src})\n"${q.kor}"${q.tip ? `\n${tipLabel}: ${q.tip}` : ''}`;
             copyText(msg, '📋 오늘의 명언과 생각 씨앗이 복사되었습니다. 알림장·배움공책에 붙여 넣어 보세요.');
-        });
+        };
+        $('quoteBody').addEventListener('click', copyQuote);
+        $('quoteBody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyQuote(); } });
         $('missionBox').addEventListener('click', () => {
             const mission = $('missionText').textContent.trim();
             if (!mission) return;
