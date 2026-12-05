@@ -121,6 +121,18 @@
     <section id="inputView">
         <div class="invite-banner" id="inviteBanner" style="display:none;"></div>
 
+        <!-- 🏫 선생님용 첫 화면: 자주 쓰는 도구 바로 가기 -->
+        <div class="card teacher-only class-entry teacher-dash" id="classEntry">
+            <h3 class="card-title"><span id="dashTitle">🏫 선생님 바로 가기</span><span class="sub">수업 · 학급경영</span></h3>
+            <div class="dash-grid">
+                <button type="button" class="dash-tile primary" data-open-class id="dashClass"><b>🏫 우리 반 도구</b><small>명렬표 한 번으로 모둠·분포·생일·리포트</small></button>
+                <button type="button" class="dash-tile" data-copy-quote id="dashQuote"><b>📣 오늘 조회 한마디</b><small>오늘의 명언과 생각 씨앗 복사</small></button>
+                <button type="button" class="dash-tile" data-open-sim id="dashSim"><b>☀️ 24절기 수업</b><small>지구 공전·낮 길이 시뮬레이터</small></button>
+                <button type="button" class="dash-tile kiosk-link" data-kiosk-on id="dashKiosk"><b>🔒 공용 기기 모드</b><small>교실 태블릿 돌려 쓰기</small></button>
+            </div>
+            <p class="small muted" style="margin:10px 0 0;">학생 정보는 이 기기 밖으로 나가지 않아요. 아래에서 선생님 또는 학생 한 명을 바로 볼 수도 있어요.</p>
+        </div>
+
         <!-- 입력 전에도 볼 수 있는 오늘의 기운 -->
         <div class="teaser" id="teaser">
             <div class="teaser-gz" id="teaserGz"></div>
@@ -139,14 +151,13 @@
             <button type="button" class="link-btn" id="btnEditInfo">다른 사람 정보로 보기</button>
         </div>
 
-        <!-- 🏫 선생님용: 우리 반 도구 -->
-        <div class="card teacher-only class-entry" id="classEntry">
-            <h3 class="card-title"><span>🏫 우리 반 도구</span><span class="sub">명렬표 한 번으로</span></h3>
-            <p class="small" style="margin-top:0;">명렬표를 붙여 넣으면 <b>모둠 자동 편성 · 기질 분포 보드 · 생일 카드 · 학생 상담 리포트</b>를 바로 만들 수 있어요. 학생 정보는 이 기기 밖으로 나가지 않아요.</p>
-            <button type="button" class="btn btn-gold" data-open-class>우리 반 도구 열기</button>
-        </div>
-
         <form id="fortuneForm" novalidate>
+            <ol class="form-steps" id="formSteps" aria-label="입력 단계">
+                <li data-step="name"><i aria-hidden="true"></i><span id="stepName">이름</span></li>
+                <li data-step="birth"><i aria-hidden="true"></i><span id="stepBirth">생일</span></li>
+                <li data-step="gender"><i aria-hidden="true"></i><span id="stepGender">성별</span></li>
+                <li data-step="mbti"><i aria-hidden="true"></i><span id="stepMbti">MBTI</span></li>
+            </ol>
             <div class="field">
                 <label class="cap" for="userName" id="labelUserName">이름 (또는 별명)</label>
                 <input type="text" id="userName" placeholder="예: 김별빛 (별명도 괜찮아요)" autocomplete="off" maxlength="20">
@@ -673,6 +684,11 @@
         <p class="small muted">이름·생일은 담기지 않아요 · 오늘만 쓸 수 있는 코드예요</p>
         <button type="button" class="btn btn-ghost" id="dexQrClose">닫기</button>
     </div>
+</div>
+
+<!-- ✨ 네 칸을 다 채우면 아래에 따라다니는 시작 버튼 -->
+<div class="sticky-start" id="stickyStart" hidden>
+    <button type="button" class="btn btn-gold" id="btnStickyStart">✨ 나의 별빛 나침반 열기</button>
 </div>
 
 <!-- 🔄 새 버전 알림 -->

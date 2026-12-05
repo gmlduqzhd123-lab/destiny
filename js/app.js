@@ -99,6 +99,7 @@ const App = (() => {
 
         $('btnQuick').textContent = teacher ? '오늘의 교단 나침반 바로 보기' : '오늘의 별빛 나침반 바로 보기';
         $('btnSubmit').textContent = teacher ? '나침반 열기 (교단 운세 · 학생 코칭)' : '나의 별빛 나침반 열기';
+        $('btnStickyStart').textContent = '✨ ' + $('btnSubmit').textContent;
 
         $('btnToneGentle').textContent = teacher ? '다정한 풀이' : '다정한 말투';
         $('btnToneDirect').textContent = teacher ? '직설 풀이' : '솔직한 말투';
@@ -194,11 +195,13 @@ const App = (() => {
         $('welcomeMeta').textContent = `${Form.birthLabel(u)} · ${u.mbti}`;
         $('welcomeCard').style.display = 'block';
         $('fortuneForm').style.display = 'none';
+        Form.updateSteps();
     }
 
     function showForm() {
         $('welcomeCard').style.display = 'none';
         $('fortuneForm').style.display = 'block';
+        Form.updateSteps();
     }
 
     // ---------- 오늘의 운세 산출 ----------
@@ -481,6 +484,7 @@ const App = (() => {
         state.today = computeToday(state.user, new Date());
         $('inputView').style.display = 'none';
         $('resultView').style.display = 'block';
+        $('stickyStart').hidden = true;
         document.body.classList.add('result-mode');
         $('tabbar').style.display = 'flex';
         Tarot.setUser(Fortune.userKey(state.user), Engine.ymd(new Date()));
@@ -559,6 +563,7 @@ const App = (() => {
             copyText(msg, '📋 오늘의 명언과 생각 씨앗이 복사되었습니다. 알림장·배움공책에 붙여 넣어 보세요.');
         };
         $('quoteBody').addEventListener('click', copyQuote);
+        document.addEventListener('click', e => { if (e.target.closest('[data-copy-quote]')) copyQuote(); });
         $('quoteBody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyQuote(); } });
         $('missionBox').addEventListener('click', () => {
             const mission = $('missionText').textContent.trim();
