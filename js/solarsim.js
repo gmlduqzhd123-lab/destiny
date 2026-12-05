@@ -190,7 +190,12 @@ const SolarSim = (() => {
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('simView').hidden) close(); });
     }
 
-    if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
+    // 첫 화면을 가볍게 하려고 처음 열 때 불러옵니다(js/ui.js). 그때는 이미 DOMContentLoaded가 지났으므로 바로 준비합니다.
+    let ready = false;
+    function boot() { if (!ready && typeof document !== 'undefined' && document.getElementById('simView')) { ready = true; init(); } }
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    }
 
     return { termDates, dayInfo, open, close };
 })();

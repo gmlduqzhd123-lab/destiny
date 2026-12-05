@@ -113,9 +113,13 @@ const Dex = (() => {
         }
     }
 
-    function showQr() {
+    async function showQr() {
         const d = load();
         if (d.mine === null || d.mine === undefined) { App.toast('먼저 나의 별빛 나침반을 열어 내 캐릭터를 찾아 주세요.'); return; }
+        // QR 만들기 도구는 처음 쓸 때 불러옵니다 (첫 화면을 가볍게)
+        if (typeof qrcode === 'undefined') {
+            try { await UI.loadScript('js/vendor/qrcode-generator.js'); } catch (e) { App.toast('QR을 만들지 못했어요. 친구 코드를 알려 주세요: ' + wordCode(d.mine)); return; }
+        }
         const url = `${App.appUrl()}?dex=${codeFor(d.mine)}`;
         const qr = qrcode(0, 'M');
         qr.addData(url);
