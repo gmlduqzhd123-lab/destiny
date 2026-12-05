@@ -86,10 +86,45 @@ const Form = (() => {
         return { user };
     }
 
+    // ---------- 입력 단계 표시 · 따라다니는 시작 버튼 ----------
+    function steps() {
+        return {
+            name: !!$('userName').value.trim(),
+            birth: !!$('birthDate').value.trim() && !Birth.resolve($('birthDate').value, mainCal()).error,
+            gender: !!$('gender').value,
+            mbti: !!$('mbti').value
+        };
+    }
+
+    let submitVisible = true;
+    function updateSteps() {
+        const st = steps();
+        let now = null;
+        document.querySelectorAll('#formSteps li').forEach(li => {
+            const done = st[li.dataset.step];
+            li.classList.toggle('done', done);
+            li.classList.toggle('now', !done && !now);
+            if (!done && !now) now = li;
+            li.setAttribute('aria-current', !done && li === now ? 'step' : 'false');
+        });
+        const ready = Object.values(st).every(Boolean);
+        const formShown = $('inputView').style.display !== 'none' && $('fortuneForm').style.display !== 'none';
+        $('stickyStart').hidden = !(ready && formShown && !submitVisible);
+    }
+
+    function watchSubmit() {
+        if (!('IntersectionObserver' in window)) return;
+        new IntersectionObserver(entries => {
+            submitVisible = entries[0].isIntersecting;
+            updateSteps();
+        }).observe($('btnSubmit'));
+    }
+
     // ---------- 버튼형 입력 (성별 · MBTI) ----------
     function setGender(v) {
         $('gender').value = v || '';
         document.querySelectorAll('.seg[data-for="gender"] button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+        updateSteps();
     }
 
     function setMbti(v) {
@@ -109,6 +144,7 @@ const Form = (() => {
         const full = letters.every(Boolean) ? letters.join('') : '';
         $('mbti').value = full;
         $('mbtiPreview').textContent = full ? `${full} · ${App.mbtiNick(full)}` : '';
+        updateSteps();
     }
 
     function startMbtiQuiz() {
@@ -153,6 +189,7 @@ const Form = (() => {
         $('birthPlace').value = u.place || (u.time ? 'none' : 'seoul');
         $('timeMore').open = !!u.time;
         timePreview();
+        updateSteps();
     }
 
     // ---------- 태어난 시간 · 지역 보정 ----------
@@ -221,6 +258,7 @@ const Form = (() => {
         $('compatForm').reset();
         $('pBirthPreview').textContent = '';
         $('compatError').textContent = '';
+        updateSteps();
     }
 
     function bind() {
@@ -241,6 +279,13 @@ const Form = (() => {
             syncMbti();
         }));
         $('btnMbtiQuiz').addEventListener('click', startMbtiQuiz);
+        $('userName').addEventListener('input', updateSteps);
+        $('birthDate').addEventListener('input', updateSteps);
+        $('leapMonth').addEventListener('change', updateSteps);
+        document.querySelectorAll('.seg[data-for="calType"] button').forEach(b => b.addEventListener('click', updateSteps));
+        $('btnStickyStart').addEventListener('click', () => $('fortuneForm').requestSubmit());
+        watchSubmit();
+        updateSteps();
 
         $('pBirth').addEventListener('blur', tidy);
         const pPreview = () => birthPreview($('pBirth'), $('pBirthPreview'), $('pCal').value);
@@ -250,6 +295,6 @@ const Form = (() => {
 
     return {
         figureOfDay, birthLabel, refreshBirthPreview, read, readPartner, fill, fillPlaces, correctionText,
-        setCal, setGender, setMbti, syncMbti, reset, bind
+        setCal, setGender, setMbti, syncMbti, reset, bind, updateSteps
     };
 })();

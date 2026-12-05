@@ -1,7 +1,7 @@
 // ♿ 접근성 점검(axe-core): 주요 화면에서 심각(serious)·치명(critical) 위반이 없어야 합니다.
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const { menu, open, setLang, submitUser } = require('./helpers.cjs');
+const { menu, open, setLang, submitUser, unfold, unfoldAll } = require('./helpers.cjs');
 
 const AXE = path.join(path.dirname(require.resolve('axe-core')), 'axe.min.js');
 
@@ -26,9 +26,13 @@ test('학생용 첫 화면·결과 다섯 탭', async ({ page }) => {
     await audit(page, '첫 화면');
     await submitUser(page);
     await audit(page, '오늘 탭');
+    await unfoldAll(page);
+    await audit(page, '오늘 탭 (모두 펼침)');
     for (const tab of ['saju', 'compat', 'tarot', 'journal']) {
         await page.click(`[data-tab=${tab}]`);
         await audit(page, `${tab} 탭`);
+        await unfoldAll(page);
+        await audit(page, `${tab} 탭 (모두 펼침)`);
     }
 });
 
@@ -63,7 +67,9 @@ test('도감 QR·기록 옮기기·24절기 창', async ({ page }) => {
     await menu(page, 'moreBackup');
     await audit(page, '기록 옮기기 창');
     await page.click('#backupClose');
-    await page.locator('#simCard [data-open-sim], [data-open-sim]:visible').first().click();
+    await page.click('[data-tab=saju]');
+    await unfold(page, 'flow');
+    await page.locator('[data-open-sim]:visible').first().click();
     await expect(page.locator('#simView')).toBeVisible();
     await audit(page, '24절기 태양 여행');
 });

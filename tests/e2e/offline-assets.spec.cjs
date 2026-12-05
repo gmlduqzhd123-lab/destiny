@@ -19,10 +19,17 @@ test('외부 요청 없이 열리고 제목 글꼴(고운바탕)·본문 글꼴(
     expect(errors).toEqual([]);
 });
 
-test('QR 읽기 도구(jsQR)는 카메라를 열기 전에는 내려받지 않는다', async ({ page }) => {
+test('QR 읽기·QR 만들기·24절기 시뮬레이터는 처음 쓸 때 불러온다', async ({ page }) => {
     const scripts = [];
     page.on('request', r => { if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname); });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    expect(scripts.some(s => s.endsWith('/jsQR.js'))).toBe(false);
+    for (const lazy of ['/jsQR.js', '/qrcode-generator.js', '/solarsim.js']) expect(scripts.some(s => s.endsWith(lazy)), lazy).toBe(false);
+    // 24절기: 처음 누르면 불러와서 바로 열린다
+    await page.click('#teaser [data-open-sim]');
+    await page.waitForSelector('#simView', { state: 'visible' });
+    expect(scripts.some(s => s.endsWith('/solarsim.js'))).toBe(true);
+    await page.click('#simClose');
+    await page.click('#teaser [data-open-sim]'); // 두 번째부터는 시뮬레이터가 직접 연다
+    await page.waitForSelector('#simView', { state: 'visible' });
 });

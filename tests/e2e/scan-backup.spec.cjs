@@ -8,6 +8,7 @@ const { menu, open, submitUser } = require('./helpers.cjs');
 /** 화면에 그린 QR을 카메라처럼 흘려보내는 가짜 카메라 */
 async function fakeCamera(page, text) {
     await page.evaluate(async t => {
+        await UI.loadScript('js/vendor/qrcode-generator.js');
         const qr = qrcode(0, 'M');
         qr.addData(t);
         qr.make();

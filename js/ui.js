@@ -47,6 +47,31 @@ const UI = (() => {
         return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    // ---------- 필요할 때 불러오기 (첫 화면을 가볍게) ----------
+    const loading = {};
+    /** 스크립트를 한 번만 불러옵니다. 서비스 워커가 미리 저장해 두므로 오프라인에서도 열립니다. */
+    function loadScript(src) {
+        if (!loading[src]) {
+            loading[src] = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => resolve();
+                s.onerror = () => { delete loading[src]; reject(new Error(src)); };
+                document.body.appendChild(s);
+            });
+        }
+        return loading[src];
+    }
+
+    function initLazy() {
+        // ☀️ 24절기 태양 여행: 처음 누를 때 시뮬레이터를 불러와 엽니다 (그다음부터는 시뮬레이터가 직접 처리)
+        document.addEventListener('click', e => {
+            if (!e.target.closest('[data-open-sim]') || typeof SolarSim !== 'undefined') return;
+            e.preventDefault();
+            loadScript('js/solarsim.js').then(() => SolarSim.open()).catch(() => toast('시뮬레이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
+        });
+    }
+
     // ---------- 🌐 ⋯ 더보기 메뉴 (언어·앱 설치·QR·기록 옮기기·공용 기기 모드) ----------
     function setMenu(open, focusBack) {
         const menu = $('moreMenu'), btn = $('btnMore');
@@ -68,7 +93,10 @@ const UI = (() => {
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false, true); });
     }
 
-    if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', initMoreMenu);
+    if (typeof document !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', initMoreMenu);
+        document.addEventListener('DOMContentLoaded', initLazy);
+    }
 
-    return { $, toast, appUrl, escapeHtml, copyText, shareOrCopy, dateLabel, setMenu };
+    return { $, toast, appUrl, escapeHtml, copyText, shareOrCopy, dateLabel, setMenu, loadScript };
 })();

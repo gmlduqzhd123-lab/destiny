@@ -17,6 +17,9 @@ test('언어를 바꾸면 화면과 결과 요약이 바뀌고, 한국어로 돌
     await expect(page.locator('#i18nCard')).toBeVisible();
     await expect(page.locator('#i18nCardTitle')).toContainText('Summary in English');
     await expect(page.locator('#i18nBody')).toContainText('Tap the star box');
+    await expect(page.locator('#i18nBody')).toContainText('Today’s small action');
+    await expect(page.locator('#i18nBody')).toContainText('To grow');
+    await expect(page.locator('[data-fold="themes"] .fold-label')).toHaveText('More');
     await page.click('#omiCup');
     await expect(page.locator('#i18nBody')).not.toContainText('Tap the star box');
     await expect(page.locator('#tabLabelSaju')).toHaveText('Nature');

@@ -121,6 +121,18 @@
     <section id="inputView">
         <div class="invite-banner" id="inviteBanner" style="display:none;"></div>
 
+        <!-- 🏫 선생님용 첫 화면: 자주 쓰는 도구 바로 가기 -->
+        <div class="card teacher-only class-entry teacher-dash" id="classEntry">
+            <h3 class="card-title"><span id="dashTitle">🏫 선생님 바로 가기</span><span class="sub">수업 · 학급경영</span></h3>
+            <div class="dash-grid">
+                <button type="button" class="dash-tile primary" data-open-class id="dashClass"><b>🏫 우리 반 도구</b><small>명렬표 한 번으로 모둠·분포·생일·리포트</small></button>
+                <button type="button" class="dash-tile" data-copy-quote id="dashQuote"><b>📣 오늘 조회 한마디</b><small>오늘의 명언과 생각 씨앗 복사</small></button>
+                <button type="button" class="dash-tile" data-open-sim id="dashSim"><b>☀️ 24절기 수업</b><small>지구 공전·낮 길이 시뮬레이터</small></button>
+                <button type="button" class="dash-tile kiosk-link" data-kiosk-on id="dashKiosk"><b>🔒 공용 기기 모드</b><small>교실 태블릿 돌려 쓰기</small></button>
+            </div>
+            <p class="small muted" style="margin:10px 0 0;">학생 정보는 이 기기 밖으로 나가지 않아요. 아래에서 선생님 또는 학생 한 명을 바로 볼 수도 있어요.</p>
+        </div>
+
         <!-- 입력 전에도 볼 수 있는 오늘의 기운 -->
         <div class="teaser" id="teaser">
             <div class="teaser-gz" id="teaserGz"></div>
@@ -139,14 +151,13 @@
             <button type="button" class="link-btn" id="btnEditInfo">다른 사람 정보로 보기</button>
         </div>
 
-        <!-- 🏫 선생님용: 우리 반 도구 -->
-        <div class="card teacher-only class-entry" id="classEntry">
-            <h3 class="card-title"><span>🏫 우리 반 도구</span><span class="sub">명렬표 한 번으로</span></h3>
-            <p class="small" style="margin-top:0;">명렬표를 붙여 넣으면 <b>모둠 자동 편성 · 기질 분포 보드 · 생일 카드 · 학생 상담 리포트</b>를 바로 만들 수 있어요. 학생 정보는 이 기기 밖으로 나가지 않아요.</p>
-            <button type="button" class="btn btn-gold" data-open-class>우리 반 도구 열기</button>
-        </div>
-
         <form id="fortuneForm" novalidate>
+            <ol class="form-steps" id="formSteps" aria-label="입력 단계">
+                <li data-step="name"><i aria-hidden="true"></i><span id="stepName">이름</span></li>
+                <li data-step="birth"><i aria-hidden="true"></i><span id="stepBirth">생일</span></li>
+                <li data-step="gender"><i aria-hidden="true"></i><span id="stepGender">성별</span></li>
+                <li data-step="mbti"><i aria-hidden="true"></i><span id="stepMbti">MBTI</span></li>
+            </ol>
             <div class="field">
                 <label class="cap" for="userName" id="labelUserName">이름 (또는 별명)</label>
                 <input type="text" id="userName" placeholder="예: 김별빛 (별명도 괜찮아요)" autocomplete="off" maxlength="20">
@@ -241,7 +252,7 @@
                 </div>
             </div>
 
-            <div class="card" data-read>
+            <div class="card today-summary" id="todaySummaryCard" data-read>
                 <h3 class="card-title"><span><span id="todaySummaryTitle">오늘의 별빛 나침반</span> <button type="button" class="qm" data-term="sipsin" aria-label="용어 풀이">?</button></span><span class="sub" id="todayDate"></span></h3>
                 <div class="day-head">
                     <div class="hanja" id="dayHanja"></div>
@@ -249,6 +260,12 @@
                     <div class="kw" id="dayKw"></div>
                     <div class="plain" id="dayPlain"></div>
                 </div>
+                <div class="mini-scores" id="miniScores" role="list" aria-label="오늘의 세 가지 지수">
+                    <div class="mini-score love" role="listitem"><span class="ml" id="miniLabelLove">우정</span><span class="mb"><i id="miniBarLove"></i></span><b id="miniScoreLove"></b></div>
+                    <div class="mini-score money" role="listitem"><span class="ml" id="miniLabelMoney">탐구</span><span class="mb"><i id="miniBarMoney"></i></span><b id="miniScoreMoney"></b></div>
+                    <div class="mini-score work" role="listitem"><span class="ml" id="miniLabelWork">배움</span><span class="mb"><i id="miniBarWork"></i></span><b id="miniScoreWork"></b></div>
+                </div>
+                <div class="mission" id="missionBox" role="button" tabindex="0" title="터치하면 마음일기에 오늘의 다짐으로 담깁니다"><b id="missionLabel">오늘의 작은 실천</b> · <span id="missionText"></span> <small class="copy-hint">📝 일기에 담기</small></div>
                 <p class="lead" id="todayText"></p>
                 <p class="small muted" id="todayRelation" style="margin:12px 0 0;"></p>
                 <div class="reframe" id="reframeWrap" style="display:none;">
@@ -257,8 +274,8 @@
                 </div>
             </div>
 
-            <div class="card" data-read>
-                <h3 class="card-title" id="themeCardTitle">오늘의 세 가지 별빛 지수</h3>
+            <div class="card" data-read data-fold="themes">
+                <h3 class="card-title"><span id="themeCardTitle">오늘의 세 가지 별빛 지수</span></h3>
                 <div class="theme-list">
                     <div class="theme-box love">
                         <div class="theme-head"><span id="labelLove">교우 · 우정운</span> <span class="score" id="scoreLove"></span></div>
@@ -278,26 +295,27 @@
                 </div>
             </div>
 
-            <div class="card" data-read>
-                <h3 class="card-title" id="adviceCardTitle">MBTI 맞춤 조언과 오늘의 다짐</h3>
+            <div class="card" data-read data-fold="advice">
+                <h3 class="card-title"><span id="adviceCardTitle">MBTI 맞춤 조언과 오늘의 다짐</span></h3>
                 <div class="mbti-box"><span class="mbti-badge" id="mbtiBadge"></span><span id="mbtiAdvice"></span></div>
-                <div class="mission" id="missionBox" role="button" tabindex="0" title="터치하면 마음일기에 오늘의 다짐으로 담깁니다"><b id="missionLabel">오늘의 작은 실천</b> · <span id="missionText"></span> <small class="copy-hint">📝 일기에 담기</small></div>
             </div>
 
-            <div class="card">
+            <div class="card" data-fold="gaewun">
                 <h3 class="card-title"><span><span id="gaewunTitleText">행운을 부르는 별빛 아이템</span> <button type="button" class="qm" data-term="gaewun" aria-label="용어 풀이">?</button></span><span class="sub" id="gaewunSub"></span></h3>
                 <div class="gaewun" id="gaewunGrid"></div>
             </div>
 
-            <div class="card quote" id="quoteCard" role="button" tabindex="0" title="터치하면 오늘의 명언과 생각 씨앗이 복사됩니다">
-                <h3 class="card-title"><span id="quoteCardTitle">오늘의 고전 명언 한 구절</span><span class="sub">📋 터치하여 복사</span></h3>
+            <div class="card quote" id="quoteCard" data-fold="quote">
+                <h3 class="card-title"><span id="quoteCardTitle">오늘의 고전 명언 한 구절</span></h3>
+                <div class="quote-body" id="quoteBody" role="button" tabindex="0" title="터치하면 오늘의 명언과 생각 씨앗이 복사됩니다"><small class="copy-hint quote-copy">📋 터치하여 복사</small>
                 <div class="hanmun" id="quoteHanmun"></div>
                 <div class="src" id="quoteSrc"></div>
                 <div class="kor" id="quoteKor"></div>
                 <div class="quote-tip" id="quoteTip"></div>
+                </div>
             </div>
 
-            <div class="card keepsake-wrap">
+            <div class="card keepsake-wrap" id="keepsakeCard" data-fold="keepsake">
                 <h3 class="card-title"><span id="keepsakeTitleText">별빛 도감 카드 만들기</span> <span class="sub">도장을 골라 카드에 찍어 보세요</span></h3>
                 <canvas id="keepsakeCanvas" aria-label="별빛 도감 카드 미리보기"></canvas>
                 <div class="seal-palette" id="sealPalette"></div>
@@ -313,13 +331,13 @@
 
         <!-- ② 기질 / 사주 -->
         <div class="tab-panel" data-panel="saju">
-            <div class="card">
+            <div class="card" id="sajuPillarCard" data-fold="pillars" data-fold-open="teacher">
                 <h3 class="card-title"><span><span id="sajuTitleText">나의 시간 암호 (네 기둥)</span> <button type="button" class="qm" data-term="wonguk" aria-label="용어 풀이">?</button></span><span class="sub" id="sajuSub"></span></h3>
                 <div class="pillars" id="pillarGrid"></div>
                 <p class="small muted" id="sajuNote" style="margin:10px 0 0;"></p>
             </div>
 
-            <div class="card" data-read>
+            <div class="card" id="ilganCard" data-read>
                 <h3 class="card-title"><span><span id="ilganCardTitle">나를 상징하는 자연물 캐릭터</span> <button type="button" class="qm" data-term="ilgan" aria-label="용어 풀이">?</button></span></h3>
                 <div class="ilgan">
                     <div class="ilgan-hanja" id="ilganHanja"></div>
@@ -358,7 +376,7 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="btnReportCurrent" style="margin-top:12px;">📄 이 학생 상담 리포트 인쇄 (A4)</button>
             </div>
 
-            <div class="card">
+            <div class="card" id="ohaengCard" data-fold="ohaeng">
                 <h3 class="card-title"><span>다섯 가지 자연 기운 (오행 밸런스) <button type="button" class="qm" data-term="ohaeng" aria-label="용어 풀이">?</button></span></h3>
                 <div class="ohaeng">
                     <svg id="ohaengSvg" viewBox="0 0 160 160" aria-label="오행 분포 오각형 그래프"></svg>
@@ -367,14 +385,14 @@
                 <p class="small" id="ohaengText" style="margin:12px 0 0; line-height:1.7;"></p>
             </div>
 
-            <div class="card" data-read>
-                <h3 class="card-title">MBTI × 자연물 기질 <span class="sub">타고난 기운과 지금의 성격</span></h3>
+            <div class="card" id="crossCard" data-read data-fold="cross">
+                <h3 class="card-title"><span>MBTI × 자연물 기질</span><span class="sub">타고난 기운과 지금의 성격</span></h3>
                 <div class="ilgan-title" id="crossName" style="color:var(--gold); margin-bottom:6px;"></div>
                 <p class="lead" id="crossText" style="font-size:0.95rem;"></p>
                 <p class="small" id="crossJudge" style="margin:10px 0 0; line-height:1.7;"></p>
             </div>
 
-            <div class="card">
+            <div class="card" id="flowCard" data-fold="flow">
                 <h3 class="card-title"><span>시간과 계절의 흐름 <button type="button" class="qm" data-term="daewoon" aria-label="용어 풀이">?</button></span><span class="sub" id="dwSub"></span></h3>
                 <div class="daewoon" id="dwList" tabindex="0" role="region" aria-label="10년 흐름 목록 (옆으로 넘겨 보기)"></div>
                 <p class="small" id="dwNow" style="margin:10px 0 14px; line-height:1.7;"></p>
@@ -390,7 +408,7 @@
             </div>
 
             <!-- 🏫 선생님용 전용: 사회·과학·수학 수업용 전통 책력 원리 -->
-            <div class="card teacher-only" id="teacherEduCard">
+            <div class="card teacher-only" id="teacherEduCard" data-fold="edu">
                 <h3 class="card-title"><span>📚 수업용 전통 책력 원리 설명</span><span class="sub">사회·과학·수학 연계</span></h3>
                 <div class="edu-tabs" id="eduTabs">
                     <button type="button" data-edu="lunar" class="on">음력·24절기</button>
@@ -401,8 +419,8 @@
                 <button type="button" class="btn btn-ghost btn-sm" data-open-sim style="margin-top:10px;">☀️ 수업용 태양 황경 시뮬레이터 열기 (전자칠판)</button>
             </div>
 
-            <div class="card">
-                <h3 class="card-title" id="amuletTitleText">나를 응원하는 별빛 부적</h3>
+            <div class="card" id="amuletCard" data-fold="amulet">
+                <h3 class="card-title"><span id="amuletTitleText">나를 응원하는 별빛 부적</span></h3>
                 <div class="amulet" id="amuletBox"></div>
                 <p class="small muted center" id="amuletNote" style="margin:12px 0 0;"></p>
             </div>
@@ -530,7 +548,26 @@
                 <h3 class="card-title"><span>명렬표 붙여 넣기</span><span class="sub" id="rosterSummary"></span></h3>
                 <p class="small" style="margin-top:0;">엑셀·한글 표에서 <b>번호 · 이름 · 생년월일 · 성별 · MBTI</b> 순서로 복사해 붙여 넣으세요. 성별·MBTI는 비워도 되고, 음력 생일은 날짜 앞에 <b>음</b>을 붙여 주세요. (예: <code>5 정이슬 음 2015.1.15 여</code>)</p>
                 <textarea id="rosterInput" rows="8" placeholder="1&#9;김하늘&#9;2015.03.04&#9;여&#9;ENFP&#10;2&#9;이바다&#9;2015.07.21&#9;남&#9;ISTJ" spellcheck="false"></textarea>
+                <div class="roster-unlock" id="rosterUnlock" hidden>
+                    <p class="small" style="margin:0 0 8px;">🔒 이 기기에 <b>잠긴 명단</b>이 저장되어 있어요 (<span id="rosterUnlockUntil"></span>까지 보관).</p>
+                    <div class="flex-row">
+                        <input type="password" id="rosterUnlockPass" placeholder="잠금 비밀번호" autocomplete="current-password" aria-label="잠금 비밀번호">
+                        <button type="button" class="btn btn-gold btn-sm" id="btnRosterUnlock" style="flex:0 0 auto;">명단 열기</button>
+                    </div>
+                    <button type="button" class="link-btn" id="btnRosterForget">비밀번호를 잊었어요 · 저장된 명단 지우기</button>
+                </div>
                 <label class="check"><input type="checkbox" id="rosterSave"> 이 기기에 명단 저장하기 (선생님 개인 기기에서만)</label>
+                <div class="roster-save-opts" id="rosterSaveOpts" hidden>
+                    <label class="opt-row"><span>보관 기간</span>
+                        <select id="rosterDays" class="sub-select"><option value="7">7일</option><option value="30" selected>30일</option><option value="180">6개월 (한 학기)</option></select>
+                    </label>
+                    <label class="opt-row"><span>잠금 비밀번호 <small class="muted">(선택)</small></span>
+                        <input type="password" id="rosterPass" autocomplete="new-password" placeholder="비워 두면 잠그지 않아요" maxlength="64">
+                    </label>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnRosterSaveNow">이 설정으로 저장</button>
+                    <p class="small muted" style="margin:8px 0 0;">보관 기간이 지나면 저절로 지워져요. 비밀번호는 저장하지 않으니, 잊으면 명단을 다시 붙여 넣어야 해요. 6자 이상을 권해요.</p>
+                </div>
+                <p class="small roster-vault-status" id="rosterVaultStatus" role="status" aria-live="polite"></p>
                 <div class="btn-row">
                     <button type="button" class="btn btn-gold" id="btnRosterLoad">명단 불러오기</button>
                     <button type="button" class="btn btn-ghost" id="btnRosterSample">예시 명단</button>
@@ -668,6 +705,11 @@
     </div>
 </div>
 
+<!-- ✨ 네 칸을 다 채우면 아래에 따라다니는 시작 버튼 -->
+<div class="sticky-start" id="stickyStart" hidden>
+    <button type="button" class="btn btn-gold" id="btnStickyStart">✨ 나의 별빛 나침반 열기</button>
+</div>
+
 <!-- 🔄 새 버전 알림 -->
 <div class="update-bar" id="updateBar" role="status" hidden>
     <span>✨ 별빛 나침반 새 버전이 준비됐어요.</span>
@@ -742,17 +784,17 @@
 <script src="js/form.js"></script>
 <script src="js/saju-view.js"></script>
 <script src="js/kiosk.js"></script>
+<script src="js/fold.js"></script>
 <script src="js/app.js"></script>
 <script src="js/print.js"></script>
 <script src="js/birthday-card.js"></script>
 <script src="js/classroom-logic.js"></script>
+<script src="js/roster-vault.js"></script>
 <script src="js/classroom.js"></script>
-<script src="js/vendor/qrcode-generator.js"></script>
 <script src="js/scanner.js"></script>
 <script src="js/dex.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/update.js"></script>
-<script src="js/solarsim.js"></script>
 <script src="js/data/i18n-data.js"></script>
 <script src="js/reader.js"></script>
 <script src="js/i18n.js"></script>

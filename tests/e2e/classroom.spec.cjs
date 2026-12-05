@@ -25,7 +25,8 @@ test('명렬표 불러오기와 오류 줄 안내, 기본은 저장하지 않음
     expect(await page.evaluate(() => localStorage.getItem('starcompass_roster_v1'))).toBeNull();
 
     await page.check('#rosterSave');
-    expect(await page.evaluate(() => localStorage.getItem('starcompass_roster_v1'))).toContain('김하늘');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('starcompass_roster_v1'))).toContain('김하늘');
+    await expect(page.locator('#rosterVaultStatus')).toContainText('까지 보관');
     expect(errors).toEqual([]);
 });
 
@@ -127,4 +128,46 @@ test('학생: 생일이 아니면 배너가 없다', async ({ page }) => {
     const notToday = await page.evaluate(() => { const d = new Date(Date.now() + 40 * 864e5); return `2015.${d.getMonth() + 1}.${Math.min(d.getDate(), 28)}`; });
     await submitUser(page, { name: '다른날', birth: notToday });
     await expect(page.locator('#selfBday')).toBeHidden();
+});
+
+test('명단 잠금 저장: 암호화되어 이름이 보이지 않고, 비밀번호로만 다시 열린다', async ({ page }) => {
+    const errors = await open(page);
+    await openClass(page);
+    await page.click('#btnRosterSample');
+    await page.check('#rosterSave');
+    await expect(page.locator('#rosterSaveOpts')).toBeVisible();
+    await page.selectOption('#rosterDays', '7');
+    await page.fill('#rosterPass', '우리반2026!');
+    await page.click('#btnRosterSaveNow');
+    await expect(page.locator('#rosterVaultStatus')).toContainText('🔒 잠금');
+    const raw = await page.evaluate(() => localStorage.getItem('starcompass_roster_v1'));
+    expect(raw).not.toContain('김하늘');
+    expect(raw).toContain('"lock"');
+
+    // 다시 열면 잠금 해제 칸이 나오고, 틀린 비밀번호는 거절
+    await page.reload();
+    await openClass(page);
+    await expect(page.locator('#rosterUnlock')).toBeVisible();
+    await expect(page.locator('#rosterInput')).toHaveValue('');
+    await page.fill('#rosterUnlockPass', '틀린비번');
+    await page.click('#btnRosterUnlock');
+    await expect(page.locator('#toast')).toContainText('비밀번호가 맞지 않아요');
+    await page.fill('#rosterUnlockPass', '우리반2026!');
+    await page.click('#btnRosterUnlock');
+    await expect(page.locator('#toast')).toContainText('명단을 열었어요');
+    await expect(page.locator('#rosterUnlock')).toBeHidden();
+    // 다시 저장해도 계속 잠겨 있다
+    await page.click('[data-ctab=roster]');
+    await page.click('#btnRosterLoad');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('starcompass_roster_v1'))).toContain('"lock"');
+    expect(errors).toEqual([]);
+});
+
+test('보관 기간이 지난 명단은 열 때 지워진다', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => localStorage.setItem('starcompass_roster_v1', JSON.stringify({ v: 2, until: '2020-01-01T00:00:00Z', text: '1 김하늘 2015.03.04 여' })));
+    await openClass(page);
+    await expect(page.locator('#toast')).toContainText('보관 기간이 지나');
+    expect(await page.evaluate(() => localStorage.getItem('starcompass_roster_v1'))).toBeNull();
+    await expect(page.locator('#rosterInput')).toHaveValue('');
 });
