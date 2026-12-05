@@ -96,9 +96,9 @@ const I18nData = {
 
     // 핵심 결과 요약 카드에 쓰는 말
     summary: {
-        en: { title: '🌐 Summary in English', character: 'Your nature character', strengths: 'Strengths', luck: 'Today’s luck', drawFirst: 'Tap the star box above to draw today’s luck!', scores: 'Today’s scores', lucky: 'Lucky things', element: 'Energy to fill', color: 'Color', number: 'Number', direction: 'Direction', note: 'Detailed readings are in Korean. Tap 🔊 to listen.' },
-        zh: { title: '🌐 中文摘要', character: '你的自然角色', strengths: '优点', luck: '今日运势', drawFirst: '点上面的星光筒，抽出今天的运气吧！', scores: '今日指数', lucky: '幸运物', element: '需要补充的能量', color: '颜色', number: '数字', direction: '方向', note: '详细解读为韩语。点 🔊 可以收听。' },
-        vi: { title: '🌐 Tóm tắt tiếng Việt', character: 'Nhân vật thiên nhiên của bạn', strengths: 'Điểm mạnh', luck: 'Vận may hôm nay', drawFirst: 'Chạm vào hộp sao phía trên để rút vận may hôm nay!', scores: 'Chỉ số hôm nay', lucky: 'Điều may mắn', element: 'Năng lượng cần bổ sung', color: 'Màu', number: 'Số', direction: 'Hướng', note: 'Phần giải thích chi tiết bằng tiếng Hàn. Chạm 🔊 để nghe.' }
+        en: { mission: 'Today’s small action', grow: 'To grow', title: '🌐 Summary in English', character: 'Your nature character', strengths: 'Strengths', luck: 'Today’s luck', drawFirst: 'Tap the star box above to draw today’s luck!', scores: 'Today’s scores', lucky: 'Lucky things', element: 'Energy to fill', color: 'Color', number: 'Number', direction: 'Direction', note: 'Detailed readings are in Korean. Tap 🔊 to listen.' },
+        zh: { mission: '今天的小实践', grow: '还能成长的地方', title: '🌐 中文摘要', character: '你的自然角色', strengths: '优点', luck: '今日运势', drawFirst: '点上面的星光筒，抽出今天的运气吧！', scores: '今日指数', lucky: '幸运物', element: '需要补充的能量', color: '颜色', number: '数字', direction: '方向', note: '详细解读为韩语。点 🔊 可以收听。' },
+        vi: { mission: 'Việc nhỏ hôm nay', grow: 'Điều cần phát triển', title: '🌐 Tóm tắt tiếng Việt', character: 'Nhân vật thiên nhiên của bạn', strengths: 'Điểm mạnh', luck: 'Vận may hôm nay', drawFirst: 'Chạm vào hộp sao phía trên để rút vận may hôm nay!', scores: 'Chỉ số hôm nay', lucky: 'Điều may mắn', element: 'Năng lượng cần bổ sung', color: 'Màu', number: 'Số', direction: 'Hướng', note: 'Phần giải thích chi tiết bằng tiếng Hàn. Chạm 🔊 để nghe.' }
     },
 
     // 자연물 캐릭터 10종 (일간 순서: 甲乙丙丁戊己庚辛壬癸)
@@ -123,6 +123,34 @@ const I18nData = {
         평: { en: ['Calm', 'A calm and peaceful day'], zh: ['平', '平静安宁的一天'], vi: ['Bình', 'Một ngày bình yên'] },
         신중: { en: ['Take care', 'A good day to go slowly and carefully'], zh: ['慎', '慢慢来、仔细看会更好的一天'], vi: ['Thận trọng', 'Ngày nên chậm rãi và cẩn thận'] }
     },
+
+    // 오늘의 작은 실천 (십신, 학생용)
+    mission: {
+        bigyeon: { en: 'Finish one study task or promise you set for yourself, all the way to the end', zh: '把自己定下的一件学习任务或约定，坚持做到最后', vi: 'Tự hoàn thành đến cùng một việc học hoặc lời hứa mà em đã đặt ra' },
+        geopjae: { en: 'When a friend does something well, give them a sincere thumbs-up', zh: '看到朋友做得好时，真心地为他竖起大拇指', vi: 'Khi thấy bạn làm tốt, hãy chân thành giơ ngón cái khen bạn' },
+        siksin: { en: 'At lunch, eat a little of everything with a thankful heart', zh: '午餐时怀着感恩的心，每样都吃一点，吃得香香的', vi: 'Giờ ăn trưa, hãy ăn đủ các món với lòng biết ơn' },
+        sanggwan: { en: 'Think for 3 seconds before speaking, and give a friend one kind compliment', zh: '说话前先想3秒，今天对朋友说一句好听的称赞', vi: 'Nghĩ 3 giây trước khi nói, và tặng bạn một lời khen dễ thương' },
+        pyeonjae: { en: 'Say a cheerful hello first to a classmate you don’t usually talk with', zh: '主动向平时很少聊天的同学开心地打招呼', vi: 'Chủ động chào thật vui một bạn cùng lớp mà em ít nói chuyện' },
+        jeongjae: { en: 'Neatly tidy your desk and locker (or your bag)', zh: '把自己的书桌和储物柜（或书包）整理得整整齐齐', vi: 'Sắp xếp gọn gàng bàn học và tủ đồ (hoặc cặp sách) của em' },
+        pyeongwan: { en: 'Stretch, take three deep breaths, then start with the hardest task first', zh: '伸个懒腰、深呼吸三次，然后先从最难的事开始', vi: 'Vươn vai, hít thở sâu ba lần, rồi bắt đầu từ việc khó nhất trước' },
+        jeonggwan: { en: 'Make eye contact and greet your teacher and friends first, brightly', zh: '见到老师和同学时看着对方的眼睛，主动开心地问好', vi: 'Nhìn vào mắt và chủ động chào thầy cô, bạn bè thật vui vẻ' },
+        pyeonin: { en: 'Read about a topic you’ve been curious about for 10 focused minutes', zh: '找一本平时好奇的主题的书或文章，专心读10分钟', vi: 'Đọc thật tập trung 10 phút về một chủ đề em vẫn tò mò' },
+        jeongin: { en: 'Say “thank you” to a teacher, family member or friend who helped you today', zh: '对今天帮助过你的老师、家人或朋友说声“谢谢”', vi: 'Nói “cảm ơn” với thầy cô, gia đình hay bạn bè đã giúp em hôm nay' }
+    },
+
+    // 더 자라날 점 (자연물 캐릭터 10종, 일간 순서)
+    grow: [
+        { en: 'If you only stick to your own ideas you may snap — grow a flexible heart too.', zh: '只坚持自己的想法容易折断，也试着培养灵活的心吧。', vi: 'Nếu chỉ giữ ý mình thì dễ gãy — hãy nuôi thêm một trái tim linh hoạt.' },
+        { en: 'If you worry too much about others, you may miss what you really feel.', zh: '太在意别人的眼光，可能会错过自己真正的想法。', vi: 'Nếu quá để ý người khác, em có thể bỏ lỡ cảm xúc thật của mình.' },
+        { en: 'You start with lots of energy — finishing strong will make you shine even more.', zh: '开始时热情满满，再加上坚持到最后的后劲会更闪亮。', vi: 'Em bắt đầu rất nhiệt tình — giữ sức đến cuối sẽ càng tỏa sáng.' },
+        { en: 'Don’t keep worries inside — share your heart with someone you trust.', zh: '别把烦恼都藏在心里，和信任的人聊一聊吧。', vi: 'Đừng giữ lo lắng trong lòng — hãy chia sẻ với người em tin tưởng.' },
+        { en: 'Don’t put off changes — take one step first and good chances will open.', zh: '别推迟新的改变，先迈出一步，好机会就会到来。', vi: 'Đừng trì hoãn thay đổi — bước trước một bước, cơ hội tốt sẽ mở ra.' },
+        { en: 'Instead of worrying about what hasn’t happened, focus on what you can do today.', zh: '与其担心还没发生的事，不如专注今天能做的事。', vi: 'Thay vì lo điều chưa xảy ra, hãy tập trung vào việc em làm được hôm nay.' },
+        { en: 'Add soft, gentle words so your honest words don’t sound sharp.', zh: '加一些温柔的缓冲话，让直率的话听起来不刺耳。', vi: 'Thêm lời nói nhẹ nhàng để lời thẳng thắn của em không bị sắc.' },
+        { en: 'Let go of having to be perfect from the start — you’ll feel much lighter.', zh: '放下一开始就要完美的负担，心里会轻松很多。', vi: 'Buông bớt áp lực phải hoàn hảo ngay từ đầu — em sẽ thấy nhẹ nhõm hơn.' },
+        { en: 'If your plans change often, others can’t follow — finish one thing at a time.', zh: '想法常常变，别人会跟不上，一件一件做完吧。', vi: 'Nếu ý định đổi liên tục, người khác khó theo — hãy làm xong từng việc một.' },
+        { en: 'When thoughts get too deep and worrying, move your body a little to refresh.', zh: '想得太深开始担心时，就轻轻活动一下身体换换心情。', vi: 'Khi suy nghĩ quá sâu thành lo lắng, hãy vận động nhẹ cho thoải mái.' }
+    ],
 
     // 오늘의 한 줄 (십신, 학생용)
     plain: {

@@ -62,6 +62,8 @@ const I18n = (() => {
         const L = I18nData.summary[current];
         const s = st.profile.saju.day.stem;
         const [title, trait, strength] = I18nData.chars[s.i][current];
+        const grow = I18nData.grow && I18nData.grow[s.i] && I18nData.grow[s.i][current];
+        const mission = !App.isTeacher() && I18nData.mission && I18nData.mission[st.today.godKey] && I18nData.mission[st.today.godKey][current];
         const avg = Fortune.average(st.today.scores);
         const grade = ExtraData.grades.find(g => avg >= g.min);
         const drawn = App.isOmikujiDrawn ? App.isOmikujiDrawn() : false;
@@ -73,7 +75,8 @@ const I18n = (() => {
         $('i18nCardTitle').textContent = L.title;
         $('i18nBody').innerHTML = `
             <div class="i18n-char"><span class="mini-hanja el-${s.el}">${s.hanja}</span>
-                <div><b>${esc(L.character)} · ${esc(title)}</b><p>${esc(trait)}</p><p><b>${esc(L.strengths)}</b> · ${esc(strength)}</p></div></div>
+                <div><b>${esc(L.character)} · ${esc(title)}</b><p>${esc(trait)}</p><p><b>${esc(L.strengths)}</b> · ${esc(strength)}</p>${grow ? `<p><b>${esc(L.grow)}</b> · ${esc(grow)}</p>` : ''}</div></div>
+            ${mission ? `<div class="i18n-row i18n-mission">✅ <b>${esc(L.mission)}</b> ${esc(mission)}</div>` : ''}
             <div class="i18n-row"><b>${esc(L.luck)}</b> ${drawn && g ? `${grade.hanja} ${esc(g[0])} — ${esc(g[1])}` : esc(L.drawFirst)}</div>
             ${plain ? `<div class="i18n-row">✨ ${esc(plain)}</div>` : ''}
             <div class="i18n-row"><b>${esc(L.scores)}</b> ${esc(ui('#labelLove'))} ${st.today.scores.love} · ${esc(ui('#labelMoney'))} ${st.today.scores.money} · ${esc(ui('#labelWork'))} ${st.today.scores.work}</div>

@@ -27,7 +27,13 @@ test('결과 요약 번역이 앱 데이터와 짝이 맞는다', () => {
     Object.keys(E.plain).forEach(k => LANGS.forEach(l => assert.ok(D.plain[k][l], k)));
     Object.keys(E.dayEl).forEach(k => LANGS.forEach(l => assert.ok(D.dayEl[k][l], k)));
     Object.values(S.elements).forEach(e => assert.ok(D.directions[e.direction], e.direction));
-    LANGS.forEach(l => ['title', 'character', 'luck', 'scores', 'note'].forEach(k => assert.ok(D.summary[l][k])));
+    LANGS.forEach(l => ['title', 'character', 'luck', 'scores', 'note', 'mission', 'grow'].forEach(k => assert.ok(D.summary[l][k], `${l} ${k}`)));
+});
+
+test('학생 핵심 풀이(오늘의 작은 실천·더 자라날 점)도 세 언어가 모두 있다', () => {
+    Object.keys(S.sipsin).forEach(k => LANGS.forEach(l => assert.ok(D.mission[k] && D.mission[k][l] && D.mission[k][l].trim(), `mission ${k} ${l}`)));
+    assert.equal(D.grow.length, S.ilgan.length);
+    D.grow.forEach((g, i) => LANGS.forEach(l => assert.ok(g[l] && g[l].trim(), `grow ${i} ${l}`)));
 });
 
 test('읽어 주기: 문장 단위로 나누고 기호만 있는 조각은 버린다', () => {
