@@ -1,6 +1,6 @@
 // ③ 입력 흐름: 단계 점이 채워지고, 네 칸을 다 채우면 아래에 시작 버튼이 따라다닌다
 const { test, expect } = require('@playwright/test');
-const { open } = require('./helpers.cjs');
+const { open, submitUser } = require('./helpers.cjs');
 
 test('입력 단계 점과 따라다니는 시작 버튼', async ({ page }) => {
     const errors = await open(page);
@@ -77,4 +77,22 @@ test('더보기 메뉴의 밝은 화면·크게 보기: 켜고 끄며, 다시 �
     await page.click('#btnMore');
     await page.click('#moreLight');
     await expect(page.locator('html')).not.toHaveClass(/theme-light/);
+});
+
+test('넓은 화면(노트북·전자칠판)에서는 오늘·기질 탭이 2단', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await open(page);
+    await submitUser(page);
+    const box = sel => page.locator(sel).boundingBox();
+    const main = await box('.tab-panel[data-panel=today] .panel-main');
+    const side = await box('.tab-panel[data-panel=today] .panel-side');
+    expect(side.x).toBeGreaterThan(main.x + main.width - 1);
+    expect(Math.abs(side.y - main.y)).toBeLessThan(5); // 나란히 위에서 시작
+    await page.click('[data-tab=saju]');
+    const m2 = await box('.tab-panel[data-panel=saju] .panel-main');
+    const s2 = await box('.tab-panel[data-panel=saju] .panel-side');
+    expect(s2.x).toBeGreaterThan(m2.x + m2.width - 1);
+    // 입력 화면은 읽기 좋은 폭(560px)으로
+    await page.click('#btnReset');
+    expect((await box('#fortuneForm')).width).toBeLessThanOrEqual(560);
 });

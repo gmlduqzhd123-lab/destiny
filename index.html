@@ -229,6 +229,7 @@
 
         <!-- ① 오늘 -->
         <div class="tab-panel" data-panel="today">
+          <div class="panel-main">
             <div class="card i18n-card" id="i18nCard" hidden data-read>
                 <h3 class="card-title"><span id="i18nCardTitle"></span></h3>
                 <div id="i18nBody"></div>
@@ -277,6 +278,8 @@
                 </div>
             </div>
 
+          </div>
+          <div class="panel-side">
             <div class="card" data-read data-fold="themes">
                 <h3 class="card-title"><span id="themeCardTitle">오늘의 세 가지 별빛 지수</span></h3>
                 <div class="theme-list">
@@ -330,10 +333,12 @@
                     <button type="button" class="btn btn-kakao" id="btnShare">공유하기</button>
                 </div>
             </div>
+          </div>
         </div>
 
         <!-- ② 기질 / 사주 -->
         <div class="tab-panel" data-panel="saju">
+          <div class="panel-main">
             <div class="card" id="sajuPillarCard" data-fold="pillars" data-fold-open="teacher">
                 <h3 class="card-title"><span><span id="sajuTitleText">나의 시간 암호 (네 기둥)</span> <button type="button" class="qm" data-term="wonguk" aria-label="용어 풀이">?</button></span><span class="sub" id="sajuSub"></span></h3>
                 <div class="pillars" id="pillarGrid"></div>
@@ -379,6 +384,8 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="btnReportCurrent" style="margin-top:12px;">📄 이 학생 상담 리포트 인쇄 (A4)</button>
             </div>
 
+          </div>
+          <div class="panel-side">
             <div class="card" id="ohaengCard" data-fold="ohaeng">
                 <h3 class="card-title"><span>다섯 가지 자연 기운 (오행 밸런스) <button type="button" class="qm" data-term="ohaeng" aria-label="용어 풀이">?</button></span></h3>
                 <div class="ohaeng">
@@ -427,6 +434,7 @@
                 <div class="amulet" id="amuletBox"></div>
                 <p class="small muted center" id="amuletNote" style="margin:12px 0 0;"></p>
             </div>
+          </div>
         </div>
 
         <!-- ③ 우정 케미 / 관계·모둠 -->
