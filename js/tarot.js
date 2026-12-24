@@ -41,7 +41,7 @@ const Tarot = (() => {
         const n = ctx.deck.length, spanDeg = 110;
         $('deckFan').innerHTML = ctx.deck.map((_, i) => {
             const ang = -spanDeg / 2 + (spanDeg * i) / (n - 1);
-            return `<div class="deck-card" data-i="${i}" role="button" aria-label="${i + 1}번째 카드 뽑기" style="transform: rotate(${ang}deg)"></div>`;
+            return `<div class="deck-card" data-i="${i}" role="button" tabindex="0" aria-label="${i + 1}번째 카드 뽑기" style="transform: rotate(${ang}deg)"></div>`;
         }).join('');
         $('deckFan').querySelectorAll('.deck-card').forEach(el => el.addEventListener('click', () => pick(+el.dataset.i, el)));
         $('deckFan').style.display = 'block';
@@ -74,7 +74,7 @@ const Tarot = (() => {
         const pos = spread().positions;
         $('tarotSlots').innerHTML = ctx.picks.map((di, k) => {
             const { card, rev } = ctx.deck[di];
-            return `<div class="card-wrapper${ctx.flipped.has(k) ? ' flipped' : ''}" data-k="${k}">
+            return `<div class="card-wrapper${ctx.flipped.has(k) ? ' flipped' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="${pos[k]} 카드 뒤집기">
                 <div class="card-inner">
                     <div class="card-front">${pos[k]}<small>눌러서 뒤집기</small></div>
                     <div class="card-back${rev ? ' reversed' : ''}">

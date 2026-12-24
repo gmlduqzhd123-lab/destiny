@@ -564,7 +564,6 @@ const App = (() => {
         };
         $('quoteBody').addEventListener('click', copyQuote);
         document.addEventListener('click', e => { if (e.target.closest('[data-copy-quote]')) copyQuote(); });
-        $('quoteBody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyQuote(); } });
         $('missionBox').addEventListener('click', () => {
             const mission = $('missionText').textContent.trim();
             if (!mission) return;
