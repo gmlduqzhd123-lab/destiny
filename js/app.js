@@ -500,6 +500,7 @@ const App = (() => {
         renderAll();
         Nav.showResult();
         switchTab('today');
+        Onboard.maybeShow();
     }
 
     function showInput() {

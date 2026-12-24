@@ -1183,3 +1183,13 @@ body[data-mode="student"] .day-head .name { margin-top: 0; }
 /* 결과 화면 맨 위: 앱 이름 줄을 없애고 이름·말투 줄만 */
 body.result-mode .brand-seal, body.result-mode .brand h1 { display: none; }
 body.result-mode .brand { margin-bottom: 6px; }
+
+/* 👋 처음 온 친구 안내 */
+.onboard-card { width: min(100%, 380px); padding: 24px 20px 18px; }
+.onboard-art { font-size: 3.2rem; line-height: 1; margin-bottom: 10px; animation: rise 0.4s ease; }
+.onboard-card h4 { font-family: var(--serif); color: var(--gold); font-size: 1.25rem; margin: 0 0 8px; }
+.onboard-card p { margin: 0 0 14px; line-height: 1.7; word-break: keep-all; }
+.onboard-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+.onboard-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.onboard-dots i.on { background: var(--gold); width: 22px; border-radius: 999px; }
+.onboard-card .btn-row .btn[hidden] { display: none; }

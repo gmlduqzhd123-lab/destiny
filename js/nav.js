@@ -8,7 +8,19 @@
  */
 const Nav = (() => {
     const $ = id => document.getElementById(id);
-    let applying = false; // 뒤로 가기를 처리하는 중에는 새 칸을 쌓지 않습니다
+    let applying = false;   // 뒤로 가기를 처리하는 중에는 새 칸을 쌓지 않습니다
+    let traversing = false; // 앱이 스스로 뒤로 돌아가는 중(닫기 버튼·다른 사람 보기)
+    const queue = [];       // 돌아가는 동안 들어온 기록 요청은 끝난 뒤 차례로
+
+    /** 앱이 스스로 n칸 뒤로 돌아갑니다. 끝나기 전에 들어온 요청은 기다렸다 처리합니다. */
+    function goBack(n = 1) {
+        traversing = true;
+        history.go(-n);
+        // 돌아갈 칸이 없어 popstate가 오지 않는 경우를 대비해 잠시 뒤 풀어 줍니다
+        clearTimeout(goBack.t);
+        goBack.t = setTimeout(() => { if (traversing) { traversing = false; while (queue.length && !traversing) queue.shift()(); } }, 1000);
+    }
+    function wait(fn) { if (traversing) { queue.push(fn); return true; } return false; }
 
     // 창 목록: 열려 있는지 · 닫는 방법
     const LAYERS = {
@@ -19,6 +31,7 @@ const Nav = (() => {
         simView: { open: () => !$('simView').hidden, close: () => { if (typeof SolarSim !== 'undefined') SolarSim.close(); else $('simView').hidden = true; } },
         sheet: { open: () => $('sheet').classList.contains('show'), close: () => { $('sheet').classList.remove('show'); $('sheetDim').classList.remove('show'); } },
         moreMenu: { open: () => !$('moreMenu').hidden, close: () => UI.setMenu(false) },
+        onboard: { open: () => !$('onboard').hidden, close: () => { $('onboard').hidden = true; } },
         yq: { open: () => !!document.querySelector('.yq-back'), close: () => { const b = document.querySelector('.yq-back .yq-close'); if (b) b.click(); } }
     };
 
@@ -26,24 +39,26 @@ const Nav = (() => {
 
     function push(state) {
         if (applying) return;
+        if (wait(() => push(state))) return;
         const base = cur();
-        history.pushState({ ...state, depth: (base.depth || 0) + 1 }, '');
+        const next = state.layer ? { ...base, layer: state.layer } : { ...state, layer: null };
+        history.pushState({ ...next, depth: (base.depth || 0) + 1 }, '');
     }
 
     // ---------- 화면 ----------
     function showResult() {
-        if (applying) return;
+        if (applying || wait(showResult)) return;
         const c = cur();
         if (c.sc === 'result') history.replaceState({ ...c, tab: 'today', layer: null }, '');
         else push({ sc: 'result', tab: 'today' });
     }
 
     function tab(name) {
-        if (applying) return;
+        if (applying || wait(() => tab(name))) return;
         const c = cur();
         if (c.sc !== 'result') return;
         if (name === 'today') {
-            if (c.tab !== 'today') history.back(); // 오늘 탭으로 돌아오면 쌓은 칸을 되돌림
+            if (c.tab !== 'today') goBack(); // 오늘 탭으로 돌아오면 쌓은 칸을 되돌림
             return;
         }
         if (c.tab === 'today') push({ sc: 'result', tab: name });
@@ -51,16 +66,14 @@ const Nav = (() => {
     }
 
     function toInput() {
-        if (applying) return;
+        if (applying || wait(toInput)) return;
         const c = cur();
         if (c.sc === 'input' || !c.depth) { history.replaceState({ sc: 'input', depth: 0 }, ''); return; }
-        applying = true; // 돌아가는 동안 생기는 popstate는 화면을 다시 그리지 않음
-        history.go(-c.depth);
-        setTimeout(() => { applying = false; }, 400);
+        goBack(c.depth);
     }
 
-    function openClass() { if (!applying && cur().sc !== 'class') push({ sc: 'class' }); }
-    function closeClass() { if (!applying && cur().sc === 'class') history.back(); }
+    function openClass() { if (!applying && !wait(openClass) && cur().sc !== 'class') push({ sc: 'class' }); }
+    function closeClass() { if (!applying && !wait(closeClass) && cur().sc === 'class') goBack(); }
 
     // ---------- 창 ----------
     function watchLayers() {
@@ -71,11 +84,11 @@ const Nav = (() => {
                 try { isOpen = L.open(); } catch (e) { return; }
                 if (isOpen && !opened.has(id)) {
                     opened.add(id);
-                    if (!applying) push({ ...cur(), layer: id });
+                    if (!applying) push({ layer: id }); // push가 지금 화면 정보를 붙임
                 } else if (!isOpen && opened.has(id)) {
                     opened.delete(id);
                     // 닫기 버튼으로 닫았으면 쌓았던 칸을 되돌립니다
-                    if (!applying && cur().layer === id) { applying = true; history.back(); setTimeout(() => { applying = false; }, 300); }
+                    if (!applying && !wait(() => { if (cur().layer === id) goBack(); }) && cur().layer === id) goBack();
                 }
             });
         };
@@ -84,6 +97,12 @@ const Nav = (() => {
 
     // ---------- 뒤로 가기 처리 ----------
     function onPop(e) {
+        if (traversing) {
+            // 앱이 스스로 돌아간 것이므로 화면은 이미 맞습니다. 기다리던 요청을 처리합니다.
+            traversing = false;
+            while (queue.length && !traversing) queue.shift()();
+            return;
+        }
         if (applying) return;
         const s = e.state && e.state.sc ? e.state : { sc: 'input', depth: 0 };
         applying = true;
