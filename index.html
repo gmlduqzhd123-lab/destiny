@@ -63,6 +63,7 @@
     <!-- 제목 글꼴 고운바탕 (SIL OFL 1.1) — 학교망에서 외부 글꼴이 막혀도 보이도록 사이트에 함께 담음 -->
     <link rel="stylesheet" href="fonts/gowun-batang/gowun-batang.css">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/view-prefs.js"></script>
     <!-- 📱 앱처럼 설치 (홈 화면에 추가) -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -106,6 +107,8 @@
                     </label>
                     <button type="button" class="more-item" data-ys-install id="moreInstall">📲 앱 설치 (홈 화면에 추가)</button>
                     <button type="button" class="more-item" data-qr id="moreQr">📱 QR로 접속 (교실 화면에 띄우기)</button>
+                    <button type="button" class="more-item" id="moreLight" aria-pressed="false">☀️ 밝은 화면 (밝은 교실·프로젝터)</button>
+                    <button type="button" class="more-item" id="moreBig" aria-pressed="false">🔍 크게 보기 (전자칠판)</button>
                     <button type="button" class="more-item kiosk-link" data-backup id="moreBackup">💾 내 기록 옮기기</button>
                     <button type="button" class="more-item kiosk-link" data-kiosk-on id="moreKiosk">🔒 공용 기기 모드</button>
                 </div>
@@ -348,7 +351,7 @@
                 </div>
                 <p class="lead" id="ilganTrait" style="font-size:0.95rem;"></p>
                 <p class="small" style="margin:10px 0 0;"><b style="color:var(--gold);">나의 강점</b> · <span id="ilganStrength"></span></p>
-                <p class="small" style="margin:4px 0 0;"><b style="color:#ff8b7b;" id="ilganCautionLabel">더 자라날 점</b> · <span id="ilganCaution"></span></p>
+                <p class="small" style="margin:4px 0 0;"><b style="color:var(--warn, #ff8b7b);" id="ilganCautionLabel">더 자라날 점</b> · <span id="ilganCaution"></span></p>
             </div>
 
             <!-- 🌟 학생용: 자연물 캐릭터 도감 모으기 -->

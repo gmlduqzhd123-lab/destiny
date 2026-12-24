@@ -82,6 +82,8 @@ const I18nData = {
         ['#moreLangLabel', 'text', { en: 'Language', zh: '界面语言', vi: 'Ngôn ngữ' }],
         ['#moreInstall', 'text', { en: '📲 Install app (add to home screen)', zh: '📲 安装应用（添加到主屏幕）', vi: '📲 Cài ứng dụng (thêm vào màn hình chính)' }],
         ['#moreQr', 'text', { en: '📱 Open with QR (show on class screen)', zh: '📱 扫码打开（投到教室屏幕）', vi: '📱 Mở bằng mã QR (chiếu lên màn hình lớp)' }],
+        ['#moreLight', 'text', { en: '☀️ Light / dark screen', zh: '☀️ 明亮 / 深色画面', vi: '☀️ Màn hình sáng / tối' }],
+        ['#moreBig', 'text', { en: '🔍 Bigger / normal text (smartboard)', zh: '🔍 放大 / 正常（电子白板）', vi: '🔍 Chữ to / thường (bảng điện tử)' }],
         ['#moreBackup', 'text', { en: '💾 Move my records', zh: '💾 转移我的记录', vi: '💾 Chuyển dữ liệu của tôi' }],
         ['#moreKiosk', 'text', { en: '🔒 Shared device mode', zh: '🔒 公用设备模式', vi: '🔒 Chế độ máy dùng chung' }],
         ['#footerNoteText', 'text', {

@@ -57,3 +57,24 @@ test('선생님 첫 화면 바로 가기: 우리 반 도구·조회 한마디·2
     await expect(page.locator('#classView')).toBeVisible();
     expect(errors).toEqual([]);
 });
+
+test('더보기 메뉴의 밝은 화면·크게 보기: 켜고 끄며, 다시 열어도 유지된다', async ({ page }) => {
+    await open(page);
+    const fs0 = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    await page.click('#btnMore');
+    await page.click('#moreLight');
+    await expect(page.locator('html')).toHaveClass(/theme-light/);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).not.toBe('rgb(11, 17, 32)');
+    await page.click('#btnMore');
+    await expect(page.locator('#moreLight')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('#moreBig');
+    const fs1 = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(fs1).toBeGreaterThan(fs0 * 1.2);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/theme-light/);
+    await expect(page.locator('html')).toHaveClass(/view-big/);
+    await page.click('#btnMore');
+    await page.click('#moreLight');
+    await expect(page.locator('html')).not.toHaveClass(/theme-light/);
+});

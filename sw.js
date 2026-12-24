@@ -17,6 +17,7 @@ const APP_SHELL = [
     "./js/kiosk.js",
     "./js/fold.js",
     "./js/nav.js",
+    "./js/view-prefs.js",
     "./js/onboard.js",
     "./js/app.js",
     "./js/print.js",

@@ -73,8 +73,7 @@ const App = (() => {
         state.mode = mode === 'teacher' ? 'teacher' : 'student';
         const teacher = isTeacher();
         document.body.dataset.mode = state.mode;
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', teacher ? '#0f0d0b' : '#0b1120');
+        ViewPrefs.themeColor();
 
         document.querySelectorAll('#modeSwitch button').forEach(b => {
             const on = b.dataset.mode === state.mode;
