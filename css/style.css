@@ -1162,3 +1162,24 @@ body:has(#stickyStart:not([hidden])) .toast { bottom: 104px; }
 .roster-unlock { margin: 0 0 12px; padding: 12px; border: 1px solid var(--gold-deep); border-radius: 10px; background: rgba(255, 209, 102, 0.06); }
 .roster-unlock[hidden] { display: none; }
 .roster-vault-status { color: var(--gold); margin: 4px 0 10px; min-height: 1em; }
+
+/* ==========================================================================
+   🎯 UI 고도화 3단계 — 결과 첫 화면에 핵심 하나
+   ========================================================================== */
+/* 점괘를 뽑고 나면 점괘 카드를 한 줄 띠로 (막대 · 점괘 이름 · 행운 요소) */
+.omikuji.drawn { padding-top: 14px; padding-bottom: 14px; }
+.omikuji.drawn > .card-title { margin-bottom: 10px; padding-bottom: 8px; }
+.omikuji.drawn .omi-result { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; text-align: left; }
+.omikuji.drawn .omi-stick { grid-row: span 2; width: 46px; min-height: 64px; margin: 0; padding: 8px 0; font-size: 1.15rem; }
+.omikuji.drawn .omi-grade { font-size: 1.15rem; }
+.omikuji.drawn .omi-grade small { display: inline; margin: 0 0 0 6px; font-size: 0.82rem; }
+.omikuji.drawn .omi-plain { grid-column: 2; margin: 0; font-size: 0.88rem; }
+.omikuji.drawn .omi-plain[hidden] { display: none; }
+.omikuji.drawn .omi-chips { justify-content: flex-start; gap: 4px; }
+.omikuji.drawn .omi-chips span { padding: 3px 8px; font-size: 0.78rem; }
+/* 학생용 요약 카드: 큰 한자는 빼고 이름표만 (선생님용은 그대로) */
+body[data-mode="student"] .day-head .hanja { display: none; }
+body[data-mode="student"] .day-head .name { margin-top: 0; }
+/* 결과 화면 맨 위: 앱 이름 줄을 없애고 이름·말투 줄만 */
+body.result-mode .brand-seal, body.result-mode .brand h1 { display: none; }
+body.result-mode .brand { margin-bottom: 6px; }

@@ -344,7 +344,8 @@ const App = (() => {
     function renderOmikuji() {
         const drawn = (store.get(STORE_OMIKUJI) || {})[omikujiKey()];
         $('omiStage').style.display = drawn ? 'none' : 'block';
-        $('omiResult').style.display = drawn ? 'block' : 'none';
+        $('omiResult').style.display = drawn ? '' : 'none';
+        $('omikuji').classList.toggle('drawn', !!drawn);
         if (!drawn) return;
         const gr = todayGrade(), t = state.today, e = SajuData.elements[state.profile.weak];
         const plainMap = isTeacher() && ExtraData.teacherPlain ? ExtraData.teacherPlain : ExtraData.plain;
