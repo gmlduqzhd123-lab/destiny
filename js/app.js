@@ -471,6 +471,7 @@ const App = (() => {
     // ---------- 탭 ----------
     function switchTab(tab) {
         state.tab = tab;
+        Nav.tab(tab);
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('on', p.dataset.panel === tab));
         document.querySelectorAll('#tabbar button').forEach(b => {
             b.classList.toggle('on', b.dataset.tab === tab);
@@ -497,10 +498,12 @@ const App = (() => {
         $('btnReframe').style.display = '';
         Fold.reset();
         renderAll();
+        Nav.showResult();
         switchTab('today');
     }
 
     function showInput() {
+        Nav.toInput();
         $('resultView').style.display = 'none';
         $('tabbar').style.display = 'none';
         $('inputView').style.display = 'block';

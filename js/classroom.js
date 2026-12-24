@@ -106,6 +106,7 @@ const Classroom = (() => {
     // ---------- 화면 열기·닫기 ----------
     function open() {
         if (App.isKiosk()) { App.toast('공용 기기 모드에서는 우리 반 도구를 열 수 없어요.'); return; }
+        Nav.openClass();
         st.from = $('resultView').style.display === 'block' ? 'result' : 'input';
         ['inputView', 'resultView'].forEach(id => { $(id).style.display = 'none'; });
         $('tabbar').style.display = 'none';
@@ -117,6 +118,7 @@ const Classroom = (() => {
     }
 
     function close() {
+        Nav.closeClass();
         $('classView').style.display = 'none';
         document.body.classList.remove('class-mode');
         if (st.from === 'result' && App.state.user) {
