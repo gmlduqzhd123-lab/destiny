@@ -64,8 +64,8 @@ test('더보기 메뉴의 밝은 화면·크게 보기: 켜고 끄며, 다시 �
     await page.click('#btnMore');
     await page.click('#moreLight');
     await expect(page.locator('html')).toHaveClass(/theme-light/);
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).not.toBe('rgb(11, 17, 32)');
+    // 바탕색은 0.25초 동안 바뀌므로 다 바뀔 때까지 기다립니다
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(244, 247, 252)');
     await page.click('#btnMore');
     await expect(page.locator('#moreLight')).toHaveAttribute('aria-pressed', 'true');
     await page.click('#moreBig');
@@ -84,14 +84,18 @@ test('넓은 화면(노트북·전자칠판)에서는 오늘·기질 탭이 2단
     await open(page);
     await submitUser(page);
     const box = sel => page.locator(sel).boundingBox();
-    const main = await box('.tab-panel[data-panel=today] .panel-main');
-    const side = await box('.tab-panel[data-panel=today] .panel-side');
-    expect(side.x).toBeGreaterThan(main.x + main.width - 1);
-    expect(Math.abs(side.y - main.y)).toBeLessThan(5); // 나란히 위에서 시작
+    // 탭을 옮기면 화면이 부드럽게 위로 스크롤되므로, 두 단의 위치는 한 번에 함께 잽니다
+    const pair = panel => page.evaluate(p => {
+        const r = s => document.querySelector(`.tab-panel[data-panel=${p}] ${s}`).getBoundingClientRect();
+        const m = r('.panel-main'), d = r('.panel-side');
+        return { mainRight: m.right, sideLeft: d.left, dy: Math.abs(m.top - d.top) };
+    }, panel);
+    const t = await pair('today');
+    expect(t.sideLeft).toBeGreaterThan(t.mainRight - 1);
+    expect(t.dy).toBeLessThan(2); // 나란히 위에서 시작
     await page.click('[data-tab=saju]');
-    const m2 = await box('.tab-panel[data-panel=saju] .panel-main');
-    const s2 = await box('.tab-panel[data-panel=saju] .panel-side');
-    expect(s2.x).toBeGreaterThan(m2.x + m2.width - 1);
+    const j = await pair('saju');
+    expect(j.sideLeft).toBeGreaterThan(j.mainRight - 1);
     // 입력 화면은 읽기 좋은 폭(560px)으로
     await page.click('#btnReset');
     expect((await box('#fortuneForm')).width).toBeLessThanOrEqual(560);
