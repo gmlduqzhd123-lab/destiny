@@ -63,6 +63,7 @@
     <!-- 제목 글꼴 고운바탕 (SIL OFL 1.1) — 학교망에서 외부 글꼴이 막혀도 보이도록 사이트에 함께 담음 -->
     <link rel="stylesheet" href="fonts/gowun-batang/gowun-batang.css">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/view-prefs.js"></script>
     <!-- 📱 앱처럼 설치 (홈 화면에 추가) -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -106,6 +107,8 @@
                     </label>
                     <button type="button" class="more-item" data-ys-install id="moreInstall">📲 앱 설치 (홈 화면에 추가)</button>
                     <button type="button" class="more-item" data-qr id="moreQr">📱 QR로 접속 (교실 화면에 띄우기)</button>
+                    <button type="button" class="more-item" id="moreLight" aria-pressed="false">☀️ 밝은 화면 (밝은 교실·프로젝터)</button>
+                    <button type="button" class="more-item" id="moreBig" aria-pressed="false">🔍 크게 보기 (전자칠판)</button>
                     <button type="button" class="more-item kiosk-link" data-backup id="moreBackup">💾 내 기록 옮기기</button>
                     <button type="button" class="more-item kiosk-link" data-kiosk-on id="moreKiosk">🔒 공용 기기 모드</button>
                 </div>
@@ -226,6 +229,7 @@
 
         <!-- ① 오늘 -->
         <div class="tab-panel" data-panel="today">
+          <div class="panel-main">
             <div class="card i18n-card" id="i18nCard" hidden data-read>
                 <h3 class="card-title"><span id="i18nCardTitle"></span></h3>
                 <div id="i18nBody"></div>
@@ -274,6 +278,8 @@
                 </div>
             </div>
 
+          </div>
+          <div class="panel-side">
             <div class="card" data-read data-fold="themes">
                 <h3 class="card-title"><span id="themeCardTitle">오늘의 세 가지 별빛 지수</span></h3>
                 <div class="theme-list">
@@ -327,10 +333,12 @@
                     <button type="button" class="btn btn-kakao" id="btnShare">공유하기</button>
                 </div>
             </div>
+          </div>
         </div>
 
         <!-- ② 기질 / 사주 -->
         <div class="tab-panel" data-panel="saju">
+          <div class="panel-main">
             <div class="card" id="sajuPillarCard" data-fold="pillars" data-fold-open="teacher">
                 <h3 class="card-title"><span><span id="sajuTitleText">나의 시간 암호 (네 기둥)</span> <button type="button" class="qm" data-term="wonguk" aria-label="용어 풀이">?</button></span><span class="sub" id="sajuSub"></span></h3>
                 <div class="pillars" id="pillarGrid"></div>
@@ -348,7 +356,7 @@
                 </div>
                 <p class="lead" id="ilganTrait" style="font-size:0.95rem;"></p>
                 <p class="small" style="margin:10px 0 0;"><b style="color:var(--gold);">나의 강점</b> · <span id="ilganStrength"></span></p>
-                <p class="small" style="margin:4px 0 0;"><b style="color:#ff8b7b;" id="ilganCautionLabel">더 자라날 점</b> · <span id="ilganCaution"></span></p>
+                <p class="small" style="margin:4px 0 0;"><b style="color:var(--warn, #ff8b7b);" id="ilganCautionLabel">더 자라날 점</b> · <span id="ilganCaution"></span></p>
             </div>
 
             <!-- 🌟 학생용: 자연물 캐릭터 도감 모으기 -->
@@ -376,6 +384,8 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="btnReportCurrent" style="margin-top:12px;">📄 이 학생 상담 리포트 인쇄 (A4)</button>
             </div>
 
+          </div>
+          <div class="panel-side">
             <div class="card" id="ohaengCard" data-fold="ohaeng">
                 <h3 class="card-title"><span>다섯 가지 자연 기운 (오행 밸런스) <button type="button" class="qm" data-term="ohaeng" aria-label="용어 풀이">?</button></span></h3>
                 <div class="ohaeng">
@@ -424,6 +434,7 @@
                 <div class="amulet" id="amuletBox"></div>
                 <p class="small muted center" id="amuletNote" style="margin:12px 0 0;"></p>
             </div>
+          </div>
         </div>
 
         <!-- ③ 우정 케미 / 관계·모둠 -->
@@ -710,6 +721,20 @@
     <button type="button" class="btn btn-gold" id="btnStickyStart">✨ 나의 별빛 나침반 열기</button>
 </div>
 
+<!-- 👋 처음 온 친구를 위한 안내 (한 번만) -->
+<div class="modal-back onboard" id="onboard" hidden>
+    <div class="modal-card onboard-card" role="dialog" aria-modal="true" aria-labelledby="onboardTitle" aria-describedby="onboardText">
+        <div class="onboard-art" id="onboardArt" aria-hidden="true">🎋</div>
+        <h4 id="onboardTitle">별빛 통을 눌러 보세요</h4>
+        <p id="onboardText"></p>
+        <div class="onboard-dots" id="onboardDots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="onboardSkip">건너뛰기</button>
+            <button type="button" class="btn btn-gold" id="onboardNext">다음</button>
+        </div>
+    </div>
+</div>
+
 <!-- 🔄 새 버전 알림 -->
 <div class="update-bar" id="updateBar" role="status" hidden>
     <span>✨ 별빛 나침반 새 버전이 준비됐어요.</span>
@@ -785,6 +810,8 @@
 <script src="js/saju-view.js"></script>
 <script src="js/kiosk.js"></script>
 <script src="js/fold.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/onboard.js"></script>
 <script src="js/app.js"></script>
 <script src="js/print.js"></script>
 <script src="js/birthday-card.js"></script>

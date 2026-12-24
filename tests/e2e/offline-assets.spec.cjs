@@ -8,6 +8,7 @@ test('외부 요청 없이 열리고 제목 글꼴(고운바탕)·본문 글꼴(
     page.on('request', r => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u); });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => localStorage.setItem('starcompass_onboard_v1', '1'));
     await page.goto('/');
     await submitUser(page);
     await page.click('[data-tab=saju]');

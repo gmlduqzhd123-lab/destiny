@@ -63,6 +63,17 @@ const UI = (() => {
         return loading[src];
     }
 
+    /** 버튼 역할을 하는 div(role="button")도 키보드 Enter·Space로 누를 수 있게 합니다. */
+    function initKeyboardButtons() {
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const el = e.target;
+            if (!el || el.getAttribute('role') !== 'button' || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) return;
+            e.preventDefault();
+            el.click();
+        });
+    }
+
     function initLazy() {
         // ☀️ 24절기 태양 여행: 처음 누를 때 시뮬레이터를 불러와 엽니다 (그다음부터는 시뮬레이터가 직접 처리)
         document.addEventListener('click', e => {
@@ -96,6 +107,7 @@ const UI = (() => {
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', initMoreMenu);
         document.addEventListener('DOMContentLoaded', initLazy);
+        document.addEventListener('DOMContentLoaded', initKeyboardButtons);
     }
 
     return { $, toast, appUrl, escapeHtml, copyText, shareOrCopy, dateLabel, setMenu, loadScript };

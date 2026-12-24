@@ -1,7 +1,9 @@
 // E2E 공통 도우미
-async function open(page, path = '/') {
+async function open(page, path = '/', opts = {}) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    // 처음 온 친구 안내는 tests/e2e/onboard.spec.cjs에서만 확인합니다
+    if (!opts.onboard) await page.addInitScript(() => { try { localStorage.setItem('starcompass_onboard_v1', '1'); } catch (e) { /* 무시 */ } });
     await page.goto(path);
     return errors;
 }

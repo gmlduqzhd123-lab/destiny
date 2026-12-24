@@ -85,3 +85,26 @@ test('다른 언어 화면과 공용 기기 모드', async ({ page }) => {
     await expect(page.locator('body')).toHaveClass(/kiosk/);
     await audit(page, '공용 기기 모드');
 });
+
+test('밝은 화면·크게 보기에서도 색 대비와 이름이 맞다 (학생·선생님)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('starcompass_view_v1', JSON.stringify({ light: true, big: true })));
+    await open(page);
+    await expect(page.locator('html')).toHaveClass(/theme-light/);
+    await audit(page, '밝은 첫 화면');
+    await submitUser(page);
+    await page.click('#omiCup');
+    await expect(page.locator('#omiResult')).toBeVisible();
+    await unfoldAll(page);
+    await audit(page, '밝은 오늘 탭');
+    for (const tab of ['saju', 'compat', 'tarot', 'journal']) {
+        await page.click(`[data-tab=${tab}]`);
+        await unfoldAll(page);
+        await audit(page, `밝은 ${tab} 탭`);
+    }
+    await page.click('#modeSwitch [data-mode=teacher]');
+    for (const tab of ['today', 'saju']) {
+        await page.click(`[data-tab=${tab}]`);
+        await unfoldAll(page);
+        await audit(page, `밝은 선생님 ${tab} 탭`);
+    }
+});

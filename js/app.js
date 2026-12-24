@@ -73,8 +73,7 @@ const App = (() => {
         state.mode = mode === 'teacher' ? 'teacher' : 'student';
         const teacher = isTeacher();
         document.body.dataset.mode = state.mode;
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', teacher ? '#0f0d0b' : '#0b1120');
+        ViewPrefs.themeColor();
 
         document.querySelectorAll('#modeSwitch button').forEach(b => {
             const on = b.dataset.mode === state.mode;
@@ -344,7 +343,8 @@ const App = (() => {
     function renderOmikuji() {
         const drawn = (store.get(STORE_OMIKUJI) || {})[omikujiKey()];
         $('omiStage').style.display = drawn ? 'none' : 'block';
-        $('omiResult').style.display = drawn ? 'block' : 'none';
+        $('omiResult').style.display = drawn ? '' : 'none';
+        $('omikuji').classList.toggle('drawn', !!drawn);
         if (!drawn) return;
         const gr = todayGrade(), t = state.today, e = SajuData.elements[state.profile.weak];
         const plainMap = isTeacher() && ExtraData.teacherPlain ? ExtraData.teacherPlain : ExtraData.plain;
@@ -470,6 +470,7 @@ const App = (() => {
     // ---------- 탭 ----------
     function switchTab(tab) {
         state.tab = tab;
+        Nav.tab(tab);
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('on', p.dataset.panel === tab));
         document.querySelectorAll('#tabbar button').forEach(b => {
             b.classList.toggle('on', b.dataset.tab === tab);
@@ -496,10 +497,13 @@ const App = (() => {
         $('btnReframe').style.display = '';
         Fold.reset();
         renderAll();
+        Nav.showResult();
         switchTab('today');
+        Onboard.maybeShow();
     }
 
     function showInput() {
+        Nav.toInput();
         $('resultView').style.display = 'none';
         $('tabbar').style.display = 'none';
         $('inputView').style.display = 'block';
@@ -564,7 +568,6 @@ const App = (() => {
         };
         $('quoteBody').addEventListener('click', copyQuote);
         document.addEventListener('click', e => { if (e.target.closest('[data-copy-quote]')) copyQuote(); });
-        $('quoteBody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyQuote(); } });
         $('missionBox').addEventListener('click', () => {
             const mission = $('missionText').textContent.trim();
             if (!mission) return;
