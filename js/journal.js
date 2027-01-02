@@ -112,7 +112,25 @@ const Journal = (() => {
         });
     }
 
+    /** '기억하기'를 끄고 들어온 사람의 기록은 아직 저장되지 않았다는 것을 사실대로 알려 줍니다. */
+    function renderNote() {
+        const waiting = unsaved && unsaved.userKey === view.userKey;
+        $('journalNote').textContent = waiting
+            ? '✏️ 오늘 기록은 아직 저장되지 않았어요. 일기를 저장하면 이름·생일과 함께 이 기기에만 남아요.'
+            : '🔒 기록은 이 기기에만 저장돼요.';
+    }
+
+    /** MBTI 없이 쓰던 사람이 MBTI를 넣으면, 쌓아 둔 일기를 새 칸으로 이어 줍니다. */
+    function adopt(fromKey, toKey) {
+        const all = loadAll();
+        if (fromKey === toKey || !all[fromKey]) return;
+        all[toKey] = { ...all[fromKey], ...(all[toKey] || {}) };
+        delete all[fromKey];
+        saveAll(all);
+    }
+
     function render() {
+        renderNote();
         renderStats();
         renderCalendar();
         renderDetail();
@@ -174,5 +192,5 @@ const Journal = (() => {
         try { localStorage.removeItem(KEY); } catch (e) { /* 무시 */ }
     }
 
-    return { init, recordVisit, setMode, stats, peopleCount, clearAll };
+    return { init, recordVisit, adopt, setMode, stats, peopleCount, clearAll };
 })();

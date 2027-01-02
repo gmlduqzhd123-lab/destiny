@@ -1,12 +1,14 @@
 /**
  * [Fold] 결과 카드 접기·펼치기 — 결과 화면을 짧게 해서 핵심(요약)을 먼저 보고, 궁금한 카드만 펼쳐 봅니다.
  * - 카드에 data-fold="이름"을 붙이면 제목 아래 내용이 접히고, 제목을 누르면 펼쳐집니다.
- * - data-fold-open="teacher|student|all": 그 모드에서는 처음부터 펼쳐 둡니다 (예: 선생님용 네 기둥).
+ * - data-fold-open="teacher|student|all|wide": 그 모드(또는 넓은 화면)에서는 처음부터 펼쳐 둡니다.
  * - 사용자가 직접 펼치거나 접은 카드는 이번 접속 동안 그대로 둡니다 (모드를 바꿔도 유지).
  */
 const Fold = (() => {
     const touched = new Map(); // 이름 → 사용자가 고른 상태(true=펼침)
     let mode = 'student';
+    // 넓은 화면(2단)에서는 오른쪽 단이 비어 보이지 않도록 첫 카드를 펼쳐 둡니다
+    const wide = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : { matches: false };
     const LABELS = { ko: ['펼치기', '접기'], en: ['More', 'Less'], zh: ['展开', '收起'], vi: ['Mở', 'Thu gọn'] };
     const label = open => (LABELS[typeof I18n !== 'undefined' ? I18n.lang() : 'ko'] || LABELS.ko)[open ? 1 : 0];
 
@@ -14,7 +16,7 @@ const Fold = (() => {
 
     function defaultOpen(card) {
         const v = card.dataset.foldOpen;
-        return v === 'all' || v === mode;
+        return v === 'all' || v === mode || (v === 'wide' && wide.matches);
     }
 
     function set(card, open) {
@@ -86,6 +88,7 @@ const Fold = (() => {
         cards().forEach(setup);
         setMode(document.body.dataset.mode === 'teacher' ? 'teacher' : 'student');
         document.addEventListener('starcompass:reset', reset);
+        if (wide.addEventListener) wide.addEventListener('change', () => setMode(mode));
     }
 
     if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);

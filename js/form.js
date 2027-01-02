@@ -79,7 +79,7 @@ const Form = (() => {
         const b = Birth.resolve($('birthDate').value, mainCal());
         if (b.error) return b;
         if (!gender) return { error: '성별을 골라 주세요.' };
-        if (!mbti) return { error: 'MBTI 네 칸을 모두 골라 주세요. 모르면 "4문항으로 찾아보기"를 눌러 보세요.' };
+        if (!mbti && !mbtiSkipped) return { error: 'MBTI 네 칸을 모두 고르거나, 모르면 "잘 모르겠어요"를 눌러 주세요.' };
         const user = { name, birth: b.ymd, time, gender, mbti };
         if (time && place !== 'none') user.place = place;
         if (b.lunar) Object.assign(user, { cal: 'lunar', lunar: b.lunar, leap: b.leap });
@@ -92,7 +92,7 @@ const Form = (() => {
             name: !!$('userName').value.trim(),
             birth: !!$('birthDate').value.trim() && !Birth.resolve($('birthDate').value, mainCal()).error,
             gender: !!$('gender').value,
-            mbti: !!$('mbti').value
+            mbti: !!$('mbti').value || mbtiSkipped
         };
     }
 
@@ -108,7 +108,7 @@ const Form = (() => {
             li.setAttribute('aria-current', !done && li === now ? 'step' : 'false');
         });
         const ready = Object.values(st).every(Boolean);
-        const formShown = $('inputView').style.display !== 'none' && $('fortuneForm').style.display !== 'none';
+        const formShown = $('inputView').style.display !== 'none' && $('fortuneForm').getClientRects().length > 0;
         $('stickyStart').hidden = !(ready && formShown && !submitVisible);
     }
 
@@ -121,6 +121,7 @@ const Form = (() => {
     }
 
     // ---------- 버튼형 입력 (성별 · MBTI) ----------
+    let mbtiSkipped = false; // '잘 모르겠어요' — MBTI 풀이만 빼고 결과를 보여 줍니다
     function setGender(v) {
         $('gender').value = v || '';
         document.querySelectorAll('.seg[data-for="gender"] button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -129,6 +130,7 @@ const Form = (() => {
 
     function setMbti(v) {
         const letters = (v || '').split('');
+        mbtiSkipped = false;
         document.querySelectorAll('#mbtiPick .seg').forEach(seg => {
             const want = letters[+seg.dataset.axis];
             seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === want));
@@ -143,11 +145,23 @@ const Form = (() => {
         });
         const full = letters.every(Boolean) ? letters.join('') : '';
         $('mbti').value = full;
-        $('mbtiPreview').textContent = full ? `${full} · ${App.mbtiNick(full)}` : '';
+        $('mbtiPreview').textContent = full ? `${full} · ${App.mbtiNick(full)}` : (mbtiSkipped ? '괜찮아요! MBTI 풀이만 빼고 모두 볼 수 있어요.' : '');
+        $('btnMbtiSkip').classList.toggle('on', mbtiSkipped);
+        $('btnMbtiSkip').setAttribute('aria-pressed', String(mbtiSkipped));
         updateSteps();
     }
 
+    /** '잘 모르겠어요'를 켜고 끕니다. 켜면 골라 둔 글자를 지웁니다. */
+    function skipMbti(on) {
+        setMbti('');
+        mbtiSkipped = on;
+        $('mbtiQuiz').style.display = 'none';
+        $('mbtiPick').style.display = '';
+        syncMbti();
+    }
+
     function startMbtiQuiz() {
+        setMbti('');
         const box = $('mbtiQuiz');
         const quizList = isTeacher() && ExtraData.teacherMbtiQuiz ? ExtraData.teacherMbtiQuiz : ExtraData.mbtiQuiz;
         const answers = [];
@@ -184,7 +198,7 @@ const Form = (() => {
         $('leapMonth').checked = !!(lunar && u.leap);
         setCal(lunar ? 'lunar' : 'solar');
         setGender(u.gender);
-        setMbti(u.mbti);
+        if (u.mbti) setMbti(u.mbti); else skipMbti(true);
         $('birthTime').value = u.time || '';
         $('birthPlace').value = u.place || (u.time ? 'none' : 'seoul');
         $('timeMore').open = !!u.time;
@@ -275,9 +289,11 @@ const Form = (() => {
         document.querySelectorAll('.seg[data-for="gender"] button').forEach(b => b.addEventListener('click', () => setGender(b.dataset.v)));
         document.querySelectorAll('#mbtiPick .seg button').forEach(b => b.addEventListener('click', () => {
             b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+            mbtiSkipped = false;
             syncMbti();
         }));
         $('btnMbtiQuiz').addEventListener('click', startMbtiQuiz);
+        $('btnMbtiSkip').addEventListener('click', () => skipMbti(!mbtiSkipped));
         $('userName').addEventListener('input', updateSteps);
         $('birthDate').addEventListener('input', updateSteps);
         $('leapMonth').addEventListener('change', updateSteps);

@@ -38,6 +38,7 @@ const SajuView = (() => {
 
     function renderCross() {
         const u = st().user, me = st().profile.saju.day.stem;
+        if (!u.mbti) return; // MBTI를 모르면 이 카드는 숨깁니다 (body.no-mbti)
         const c = ExtraData.cross[me.el][u.mbti[0]];
         $('crossName').textContent = `${Saju.EL_HANJA[me.el]} × ${u.mbti[0] === 'E' ? '외향(E)' : '내향(I)'} · ${c.name}`;
         $('crossText').textContent = c.text;
@@ -117,9 +118,9 @@ const SajuView = (() => {
             const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
             return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
         };
-        const css = name => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
-        const lineCol = css('line') || '#3a332b';
-        const goldCol = css('gold') || '#ffd166';
+        const css = name => `var(--${name})`; // 밝은 화면·모드가 바뀌면 색도 바로 따라 바뀌게
+        const lineCol = css('line');
+        const goldCol = css('gold');
         let svg = '';
         [1, 0.66, 0.33].forEach(f => {
             svg += `<polygon points="${order.map((_, i) => pt(i, R * f).join(',')).join(' ')}" fill="none" stroke="${lineCol}" stroke-width="1"/>`;
@@ -171,9 +172,10 @@ const SajuView = (() => {
         $('sajuNote').style.display = note ? 'block' : 'none';
 
         $('ilganHanja').className = 'ilgan-hanja ' + EL_CLASS(me.el);
-        $('ilganHanja').textContent = me.hanja;
-        $('ilganTitle').textContent = `${me.hanja}${Saju.EL_HANJA[me.el]} · ${p.ilgan.title}`;
-        $('ilganSub').textContent = `${me.kor}${SajuData.elements[me.el].kor} · ${me.yang ? '양(陽·활발한)' : '음(陰·차분한)'} ${SajuData.elements[me.el].nature}의 기운`;
+        // 학생용은 그림과 쉬운 이름을 크게, 한자는 아래 줄에 작게
+        if (isTeacher()) $('ilganHanja').textContent = me.hanja; else $('ilganHanja').innerHTML = CharArt.svg(me.i);
+        $('ilganTitle').textContent = isTeacher() ? `${me.hanja}${Saju.EL_HANJA[me.el]} · ${p.ilgan.title}` : p.ilgan.title;
+        $('ilganSub').textContent = `${isTeacher() ? '' : me.hanja + Saju.EL_HANJA[me.el] + ' · '}${me.kor}${SajuData.elements[me.el].kor} · ${me.yang ? '양(陽·활발한)' : '음(陰·차분한)'} ${SajuData.elements[me.el].nature}의 기운`;
         $('ilganTrait').textContent = p.ilgan.trait;
         $('ilganStrength').textContent = p.ilgan.strength;
         $('ilganCaution').textContent = p.ilgan.caution;

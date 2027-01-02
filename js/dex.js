@@ -97,8 +97,8 @@ const Dex = (() => {
         $('dexBar').style.width = `${count * 10}%`;
         $('dexGrid').innerHTML = SajuData.ilgan.map((ch, i) => {
             const s = Saju.STEMS[i];
-            if (!d.got[i]) return `<div class="dex-slot locked" title="아직 만나지 못한 캐릭터"><span class="q">?</span><small>${Saju.EL_HANJA[s.el]} 기운</small></div>`;
-            return `<div class="dex-slot el-${s.el}${d.mine === i ? ' mine' : ''}"><span class="h">${s.hanja}</span><small>${ch.title}</small>${d.mine === i ? '<em>나</em>' : ''}</div>`;
+            if (!d.got[i]) return `<div class="dex-slot locked" title="아직 만나지 못한 캐릭터"><span class="q" aria-hidden="true">${CharArt.svg(i)}<b>?</b></span><small>${SajuData.elements[s.el].nature} 기운</small></div>`;
+            return `<div class="dex-slot el-${s.el}${d.mine === i ? ' mine' : ''}"><span class="h">${CharArt.svg(i)}</span><small>${ch.title} <span class="han">${s.hanja}</span></small>${d.mine === i ? '<em>나</em>' : ''}</div>`;
         }).join('');
     }
 

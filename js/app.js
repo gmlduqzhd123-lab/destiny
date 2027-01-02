@@ -14,6 +14,13 @@ const App = (() => {
     const MBTI_TYPES = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
 
 
+    const TEACHER_ASK = {
+        ko: "선생님용 화면으로 바꿀까요?\n(학생은 '취소'를 눌러 주세요)",
+        en: 'Switch to the teacher screen?\n(Students, please press Cancel)',
+        zh: '要切换到教师画面吗？\n（同学请按“取消”）',
+        vi: 'Chuyển sang màn hình giáo viên?\n(Học sinh hãy bấm Hủy)'
+    };
+
     const SEALS = {
         student: [
             { ch: '夢', label: '꿈' },
@@ -160,6 +167,8 @@ const App = (() => {
         renderSealPalette();
         renderTeaser();
         Fold.setMode(state.mode);
+        if (teacher && ($('userName').value || $('birthDate').value)) document.body.classList.add('person-open');
+        $('btnPerson').setAttribute('aria-expanded', String(document.body.classList.contains('person-open')));
         Form.syncMbti();
         Tarot.setMode(state.mode);
         Journal.setMode(state.mode);
@@ -190,9 +199,17 @@ const App = (() => {
 
     }
 
+    // ---------- 선생님용: 한 사람 입력 접기·펼치기 ----------
+    function setPersonOpen(open) {
+        document.body.classList.toggle('person-open', open);
+        $('btnPerson').setAttribute('aria-expanded', String(open));
+        Form.updateSteps();
+    }
+
     function showWelcome(u) {
         $('welcomeName').textContent = u.name;
-        $('welcomeMeta').textContent = `${Form.birthLabel(u)} · ${u.mbti}`;
+        $('welcomeMeta').textContent = [Form.birthLabel(u), u.mbti].filter(Boolean).join(' · ');
+        $('btnPerson').hidden = true;
         $('welcomeCard').style.display = 'block';
         $('fortuneForm').style.display = 'none';
         Form.updateSteps();
@@ -201,6 +218,7 @@ const App = (() => {
     function showForm() {
         $('welcomeCard').style.display = 'none';
         $('fortuneForm').style.display = 'block';
+        $('btnPerson').hidden = false;
         Form.updateSteps();
     }
 
@@ -223,7 +241,7 @@ const App = (() => {
         const bl = u.cal === 'lunar' ? `${Form.birthLabel(u)} (양력 ${Birth.format(u.birth)})` : Birth.format(u.birth);
         const placeInfo = u.time && Saju.PLACE_MAP[u.place];
         const pl = placeInfo ? ' ' + placeInfo.name.split('·')[0] : '';
-        $('whoMeta').textContent = `${bl}${u.time ? ' ' + u.time + pl : ''} · ${y.stem.kor}${y.branch.kor}년 ${y.branch.animal}띠 · ${genderLabel(u.gender)} · ${u.mbti}`;
+        $('whoMeta').textContent = `${bl}${u.time ? ' ' + u.time + pl : ''} · ${y.stem.kor}${y.branch.kor}년 ${y.branch.animal}띠 · ${genderLabel(u.gender)}${u.mbti ? ' · ' + u.mbti : ''}`;
         document.querySelectorAll('#toneToggle button').forEach(b => b.classList.toggle('on', b.dataset.tone === state.tone));
     }
 
@@ -277,7 +295,8 @@ const App = (() => {
         $('mbtiBadge').textContent = u.mbti;
 
         const advMap = isTeacher() && FortuneData.mbti.teacherAdvice ? FortuneData.mbti.teacherAdvice : FortuneData.mbti.advice;
-        $('mbtiAdvice').textContent = advMap[u.mbti][tone];
+        $('mbtiAdvice').textContent = u.mbti ? advMap[u.mbti][tone] : '';
+        document.body.classList.toggle('no-mbti', !u.mbti);
         $('missionText').textContent = gt.mission;
 
         // 언제든 긍정 리프레이밍(전화위복)을 볼 수 있도록 하되, 점수가 낮은 날에는 특히 강조합니다.
@@ -409,7 +428,7 @@ const App = (() => {
         if (!c) return;
         const person = x => {
             const st = x.profile.saju.day.stem;
-            return `<div class="p"><div class="ilgan-hanja ${EL_CLASS(st.el)}">${st.hanja}</div><div class="nm">${escapeHtml(x.name)} · ${x.mbti || 'MBTI ?'}</div></div>`;
+            return `<div class="p"><div class="ilgan-hanja ${EL_CLASS(st.el)}">${isTeacher() ? st.hanja : CharArt.svg(st.i)}</div><div class="nm">${escapeHtml(x.name)} · ${x.mbti || 'MBTI ?'}</div></div>`;
         };
         $('ghPair').innerHTML = person(c.a) + `<div class="amp">${isTeacher() ? '緣' : '友'}</div>` + person(c.b);
         $('ghTotal').textContent = c.total + '점';
@@ -442,7 +461,7 @@ const App = (() => {
             name: u.name,
             mbti: u.mbti,
             dateLabel: dateLabel(new Date()),
-            subtitle: `${u.mbti} · ${mbtiNick(u.mbti)}`,
+            subtitle: u.mbti ? `${u.mbti} · ${mbtiNick(u.mbti)}` : state.profile.ilgan.strength,
             text: gt.day[state.tone],
             scores: t.scores,
             quote: todayQuote()
@@ -491,6 +510,7 @@ const App = (() => {
         $('tabbar').style.display = 'flex';
         Tarot.setUser(Fortune.userKey(state.user), Engine.ymd(new Date()));
         if (typeof Dex !== 'undefined') Dex.setMine(state.profile.saju.day.stem.i);
+        if (!Kiosk.isOn() && state.user.mbti) Journal.adopt(Fortune.userKey({ ...state.user, mbti: '' }), Fortune.userKey(state.user));
         if (!Kiosk.isOn()) Journal.recordVisit(Fortune.userKey(state.user), state.today.god.name, state.today.god.hanja, Fortune.average(state.today.scores), state.remember);
         state.compat = null;
         $('compatResult').style.display = 'none';
@@ -509,6 +529,7 @@ const App = (() => {
         $('tabbar').style.display = 'none';
         $('inputView').style.display = 'block';
         document.body.classList.remove('result-mode');
+        setPersonOpen(true);
         showForm();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -527,9 +548,9 @@ const App = (() => {
         const u = state.user, s = state.today.scores;
         const g = state.today.god, me = state.profile.saju.day.stem, gr = todayGrade();
         if (isTeacher()) {
-            return `🧭 ${u.name}(${u.mbti}) 님의 별빛 나침반 · 점괘 ${gr.hanja}(${gr.name})\n${me.hanja}${Saju.EL_HANJA[me.el]} · ${state.profile.ilgan.title}\n오늘은 ${g.name}(${g.hanja})의 날\n\n소통운 ${s.love}점 · 활력운 ${s.money}점 · 수업운 ${s.work}점\n\n별빛 나침반에서 나의 기질과 오늘의 방향을 확인해 보세요.`;
+            return `🧭 ${u.name}${u.mbti ? `(${u.mbti})` : ''} 님의 별빛 나침반 · 점괘 ${gr.hanja}(${gr.name})\n${me.hanja}${Saju.EL_HANJA[me.el]} · ${state.profile.ilgan.title}\n오늘은 ${g.name}(${g.hanja})의 날\n\n소통운 ${s.love}점 · 활력운 ${s.money}점 · 수업운 ${s.work}점\n\n별빛 나침반에서 나의 기질과 오늘의 방향을 확인해 보세요.`;
         }
-        return `🌟 ${u.name}(${u.mbti})의 별빛 나침반 · ${gr.hanja}(${gr.name})\n${me.hanja}${Saju.EL_HANJA[me.el]} · ${state.profile.ilgan.title}\n오늘은 ${g.name}(${g.hanja})의 날\n\n우정운 ${s.love}점 · 탐구운 ${s.money}점 · 배움운 ${s.work}점\n\n나의 자연물 캐릭터와 우정 케미도 확인해 보세요!`;
+        return `🌟 ${u.name}${u.mbti ? `(${u.mbti})` : ''}의 별빛 나침반 · ${gr.hanja}(${gr.name})\n${me.hanja}${Saju.EL_HANJA[me.el]} · ${state.profile.ilgan.title}\n오늘은 ${g.name}(${g.hanja})의 날\n\n우정운 ${s.love}점 · 탐구운 ${s.money}점 · 배움운 ${s.work}점\n\n나의 자연물 캐릭터와 우정 케미도 확인해 보세요!`;
     }
 
     async function onShare() {
@@ -550,6 +571,10 @@ const App = (() => {
     function bind() {
         document.querySelectorAll('#modeSwitch button').forEach(b => b.addEventListener('click', () => {
             const m = b.dataset.mode;
+            if (m === state.mode) return;
+            // 학생이 결과를 보다가 실수로 눌러 선생님용으로 바뀌지 않도록 한 번 확인합니다
+            if (m === 'teacher' && state.user && $('resultView').style.display === 'block'
+                && !window.confirm(TEACHER_ASK[I18n.lang()] || TEACHER_ASK.ko)) return;
             store.set(STORE_MODE, m);
             setMode(m);
             toast(m === 'teacher' ? '🏫 선생님용 테마로 전환했습니다.' : '🌱 학생용 테마로 전환했습니다.');
@@ -600,7 +625,8 @@ const App = (() => {
             store.setKeepPerson(true);
             if (state.user) showResult(); else showForm();
         });
-        $('btnEditInfo').addEventListener('click', showForm);
+        $('btnEditInfo').addEventListener('click', () => { setPersonOpen(true); showForm(); });
+        $('btnPerson').addEventListener('click', () => setPersonOpen(!document.body.classList.contains('person-open')));
 
         $('omiCup').addEventListener('click', drawOmikuji);
         document.addEventListener('click', e => {
@@ -686,7 +712,7 @@ const App = (() => {
         }
         Kiosk.init();
         const saved = Kiosk.isOn() ? null : store.get(STORE_USER);
-        if (saved && saved.name && saved.birth && saved.gender && saved.mbti) {
+        if (saved && saved.name && saved.birth && saved.gender) {
             Form.fill(saved);
             $('rememberMe').checked = true; // 이미 기억하기로 쓰던 사람은 그대로 이어집니다
             showWelcome(saved);

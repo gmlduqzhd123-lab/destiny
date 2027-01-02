@@ -1,7 +1,7 @@
 // ♿ 접근성 점검(axe-core): 주요 화면에서 심각(serious)·치명(critical) 위반이 없어야 합니다.
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const { menu, open, setLang, submitUser, unfold, unfoldAll } = require('./helpers.cjs');
+const { menu, open, setLang, submitUser, unfold, unfoldAll, toTeacher } = require('./helpers.cjs');
 
 const AXE = path.join(path.dirname(require.resolve('axe-core')), 'axe.min.js');
 
@@ -101,7 +101,7 @@ test('밝은 화면·크게 보기에서도 색 대비와 이름이 맞다 (학�
         await unfoldAll(page);
         await audit(page, `밝은 ${tab} 탭`);
     }
-    await page.click('#modeSwitch [data-mode=teacher]');
+    await toTeacher(page);
     for (const tab of ['today', 'saju']) {
         await page.click(`[data-tab=${tab}]`);
         await unfoldAll(page);
