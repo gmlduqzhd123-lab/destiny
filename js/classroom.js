@@ -427,7 +427,7 @@ const Classroom = (() => {
         });
     }
 
-    return { init, open, close, printCurrent, reportHtml };
+    return { init, open, close, printCurrent, reportHtml, people: () => st.people };
 })();
 
 document.addEventListener('DOMContentLoaded', Classroom.init);
