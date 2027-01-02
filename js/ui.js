@@ -75,6 +75,14 @@ const UI = (() => {
     }
 
     function initLazy() {
+        // 📚 수업 자료실: 처음 누를 때 필요한 파일을 차례로 불러옵니다
+        const LESSON_FILES = ['js/solarsim.js', 'js/data/lesson-data.js', 'js/lesson-logic.js', 'js/lesson-sheets.js', 'js/lessons.js'];
+        document.addEventListener('click', e => {
+            if (!e.target.closest('[data-open-lessons]')) return;
+            e.preventDefault();
+            LESSON_FILES.reduce((p, f) => p.then(() => loadScript(f)), Promise.resolve())
+                .then(() => Lessons.open()).catch(() => toast('수업 자료실을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
+        });
         // ☀️ 24절기 태양 여행: 처음 누를 때 시뮬레이터를 불러와 엽니다 (그다음부터는 시뮬레이터가 직접 처리)
         document.addEventListener('click', e => {
             if (!e.target.closest('[data-open-sim]') || typeof SolarSim !== 'undefined') return;

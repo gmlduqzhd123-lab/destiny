@@ -42,7 +42,7 @@ test('선생님 첫 화면 바로 가기: 우리 반 도구·조회 한마디·2
     await expect(page.locator('#classEntry')).toBeHidden(); // 학생용에서는 없음
     await page.click('#modeSwitch [data-mode=teacher]');
     const tiles = page.locator('#classEntry .dash-tile');
-    await expect(tiles).toHaveCount(4);
+    await expect(tiles).toHaveCount(5);
     // 첫 화면 맨 위(입력 칸보다 먼저)에 보인다
     const dashY = (await page.locator('#classEntry').boundingBox()).y;
     const formY = (await page.locator('#fortuneForm').boundingBox()).y;

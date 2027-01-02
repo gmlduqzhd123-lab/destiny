@@ -28,6 +28,8 @@ const Nav = (() => {
         scanModal: { open: () => !$('scanModal').hidden, close: () => Scanner.close() },
         backupModal: { open: () => !$('backupModal').hidden, close: () => { $('backupModal').hidden = true; } },
         bdayModal: { open: () => !$('bdayModal').hidden, close: () => { $('bdayModal').hidden = true; } },
+        lessonDetail: { open: () => !$('lessonView').hidden && !$('lessonDetail').hidden, close: () => Lessons.home() },
+        lessonView: { open: () => !$('lessonView').hidden, close: () => Lessons.close() },
         simView: { open: () => !$('simView').hidden, close: () => { if (typeof SolarSim !== 'undefined') SolarSim.close(); else $('simView').hidden = true; } },
         sheet: { open: () => $('sheet').classList.contains('show'), close: () => { $('sheet').classList.remove('show'); $('sheetDim').classList.remove('show'); } },
         moreMenu: { open: () => !$('moreMenu').hidden, close: () => UI.setMenu(false) },
@@ -35,13 +37,15 @@ const Nav = (() => {
         yq: { open: () => !!document.querySelector('.yq-back'), close: () => { const b = document.querySelector('.yq-back .yq-close'); if (b) b.click(); } }
     };
 
+    // 창 위에 창이 열릴 수 있어(수업 자료실 → 자료 → 시뮬레이터) 열린 순서대로 쌓아 둡니다
+    const top = s => (s.layers || [])[(s.layers || []).length - 1];
     const cur = () => history.state && history.state.sc ? history.state : { sc: 'input', depth: 0 };
 
     function push(state) {
         if (applying) return;
         if (wait(() => push(state))) return;
         const base = cur();
-        const next = state.layer ? { ...base, layer: state.layer } : { ...state, layer: null };
+        const next = state.layer ? { ...base, layers: [...(base.layers || []), state.layer] } : { ...state, layers: [] };
         history.pushState({ ...next, depth: (base.depth || 0) + 1 }, '');
     }
 
@@ -49,7 +53,7 @@ const Nav = (() => {
     function showResult() {
         if (applying || wait(showResult)) return;
         const c = cur();
-        if (c.sc === 'result') history.replaceState({ ...c, tab: 'today', layer: null }, '');
+        if (c.sc === 'result') history.replaceState({ ...c, tab: 'today', layers: [] }, '');
         else push({ sc: 'result', tab: 'today' });
     }
 
@@ -88,7 +92,7 @@ const Nav = (() => {
                 } else if (!isOpen && opened.has(id)) {
                     opened.delete(id);
                     // 닫기 버튼으로 닫았으면 쌓았던 칸을 되돌립니다
-                    if (!applying && !wait(() => { if (cur().layer === id) goBack(); }) && cur().layer === id) goBack();
+                    if (!applying && !wait(() => { if (top(cur()) === id) goBack(); }) && top(cur()) === id) goBack();
                 }
             });
         };
@@ -108,7 +112,7 @@ const Nav = (() => {
         applying = true;
         try {
             // 1) 기록에 없는 창은 닫기
-            Object.entries(LAYERS).forEach(([id, L]) => { try { if (L.open() && s.layer !== id) L.close(); } catch (err) { /* 없는 창 */ } });
+            Object.entries(LAYERS).forEach(([id, L]) => { try { if (L.open() && !(s.layers || []).includes(id)) L.close(); } catch (err) { /* 없는 창 */ } });
             // 2) 화면 맞추기
             const inClass = $('classView').style.display === 'block';
             const inResult = $('resultView').style.display === 'block';

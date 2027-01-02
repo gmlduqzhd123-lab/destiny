@@ -130,6 +130,7 @@
             <h3 class="card-title"><span id="dashTitle">🏫 선생님 바로 가기</span><span class="sub">수업 · 학급경영</span></h3>
             <div class="dash-grid">
                 <button type="button" class="dash-tile primary" data-open-class id="dashClass"><b>🏫 우리 반 도구</b><small>명렬표 한 번으로 모둠·분포·생일·리포트</small></button>
+                <button type="button" class="dash-tile primary" data-open-lessons id="dashLessons"><b>📚 수업 자료실</b><small>40분 수업안·활동지·전자칠판 활동 7가지</small></button>
                 <button type="button" class="dash-tile" data-copy-quote id="dashQuote"><b>📣 오늘 조회 한마디</b><small>오늘의 명언과 생각 씨앗 복사</small></button>
                 <button type="button" class="dash-tile" data-open-sim id="dashSim"><b>☀️ 24절기 수업</b><small>지구 공전·낮 길이 시뮬레이터</small></button>
                 <button type="button" class="dash-tile kiosk-link" data-kiosk-on id="dashKiosk"><b>🔒 공용 기기 모드</b><small>교실 태블릿 돌려 쓰기</small></button>
@@ -428,6 +429,7 @@
                 </div>
                 <div class="edu-body" id="eduBody"></div>
                 <button type="button" class="btn btn-ghost btn-sm" data-open-sim style="margin-top:10px;">☀️ 수업용 태양 황경 시뮬레이터 열기 (전자칠판)</button>
+                <button type="button" class="btn btn-gold btn-sm" data-open-lessons style="margin-top:10px;">📚 수업 자료실 열기 (수업안·활동지)</button>
             </div>
 
             <div class="card" id="amuletCard" data-fold="amulet">
@@ -684,6 +686,24 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 📚 수업 자료실 (내용은 js/lessons.js가 처음 열 때 채움) -->
+<div class="modal-back" id="lessonView" hidden>
+    <div class="modal-card lesson-card" role="dialog" aria-modal="true" aria-labelledby="lessonHead">
+        <div class="sim-head">
+            <h3 id="lessonHead">📚 수업 자료실</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="lessonClose" aria-label="닫기">✕</button>
+        </div>
+        <div id="lessonHome">
+            <p class="small muted">수업안, 학생 활동지(A4), 전자칠판 활동을 한 묶음으로 담았어요. 학생 답은 종이에만 쓰고 앱에는 남지 않아요.</p>
+            <div class="ls-items" id="lessonList"></div>
+        </div>
+        <div id="lessonDetail" hidden>
+            <button type="button" class="btn btn-ghost btn-sm" id="lessonBack">‹ 자료 목록</button>
+            <div id="lessonBody"></div>
+        </div>
+    </div>
+</div>
 
 <!-- ☀️ 24절기 태양 여행 시뮬레이터 -->
 <div class="modal-back" id="simView" hidden>
