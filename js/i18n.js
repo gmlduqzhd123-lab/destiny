@@ -74,7 +74,7 @@ const I18n = (() => {
         card.hidden = false;
         $('i18nCardTitle').textContent = L.title;
         $('i18nBody').innerHTML = `
-            <div class="i18n-char"><span class="mini-hanja el-${s.el}">${s.hanja}</span>
+            <div class="i18n-char"><span class="mini-hanja el-${s.el}">${App.isTeacher() ? s.hanja : CharArt.svg(s.i)}</span>
                 <div><b>${esc(L.character)} · ${esc(title)}</b><p>${esc(trait)}</p><p><b>${esc(L.strengths)}</b> · ${esc(strength)}</p>${grow ? `<p><b>${esc(L.grow)}</b> · ${esc(grow)}</p>` : ''}</div></div>
             ${mission ? `<div class="i18n-row i18n-mission">✅ <b>${esc(L.mission)}</b> ${esc(mission)}</div>` : ''}
             <div class="i18n-row"><b>${esc(L.luck)}</b> ${drawn && g ? `${grade.hanja} ${esc(g[0])} — ${esc(g[1])}` : esc(L.drawFirst)}</div>

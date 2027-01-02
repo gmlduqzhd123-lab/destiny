@@ -91,7 +91,7 @@ const UI = (() => {
         });
     }
 
-    // ---------- 🌐 ⋯ 더보기 메뉴 (언어·앱 설치·QR·기록 옮기기·공용 기기 모드) ----------
+    // ---------- 🌐 메뉴 (언어·앱 설치·QR·기록 옮기기·공용 기기 모드) ----------
     function setMenu(open, focusBack) {
         const menu = $('moreMenu'), btn = $('btnMore');
         if (!menu) return;

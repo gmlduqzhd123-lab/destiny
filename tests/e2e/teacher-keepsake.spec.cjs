@@ -88,6 +88,7 @@ test('선생님용: 모드는 다시 열어도 유지되고, 풀이 어조·수�
 test('선생님용: 태어난 시간·지역을 넣으면 8글자와 진태양시 보정 안내가 나온다', async ({ page }) => {
     await open(page);
     await page.click('#modeSwitch [data-mode=teacher]');
+    await page.click('#btnPerson');
     await page.fill('#userName', '김선생');
     await page.fill('#birthDate', '1988.07.01');
     await page.locator('#timeMore summary').click();

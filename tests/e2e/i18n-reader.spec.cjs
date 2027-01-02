@@ -1,6 +1,6 @@
 // 🌐 다국어 화면과 🔊 읽어 주기
 const { test, expect } = require('@playwright/test');
-const { open, setLang, submitUser } = require('./helpers.cjs');
+const { open, setLang, submitUser, toTeacher } = require('./helpers.cjs');
 
 test('언어를 바꾸면 화면과 결과 요약이 바뀌고, 한국어로 돌아오면 원래대로', async ({ page }) => {
     const errors = await open(page);
@@ -28,7 +28,7 @@ test('언어를 바꾸면 화면과 결과 요약이 바뀌고, 한국어로 돌
     await expect(page.locator('#i18nCardTitle')).toContainText('Tóm tắt');
 
     // 선생님용 전환 후 한국어로 돌아오면 선생님용 한국어 글자로
-    await page.click('#modeSwitch [data-mode=teacher]');
+    await toTeacher(page);
     await expect(page.locator('#tabLabelSaju')).toHaveText('Tính cách');
     await setLang(page, 'ko');
     await expect(page.locator('#tabLabelSaju')).toHaveText('기질·코칭');

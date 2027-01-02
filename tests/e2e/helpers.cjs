@@ -9,6 +9,8 @@ async function open(page, path = '/', opts = {}) {
 }
 
 async function fillUser(page, { name = '김별빛', birth = '2015.05.05', gender = 'F', mbti = 'ENFP', cal = 'solar' } = {}) {
+    // 선생님용은 '한 사람 살펴보기'를 눌러야 입력 칸이 펼쳐집니다
+    if (await page.locator('#fortuneForm').isHidden() && await page.locator('#btnPerson').isVisible()) await page.click('#btnPerson');
     await page.fill('#userName', name);
     if (cal === 'lunar') await page.click('.seg[data-for=calType] [data-v=lunar]');
     await page.fill('#birthDate', birth);
@@ -22,7 +24,13 @@ async function submitUser(page, user) {
     await page.waitForSelector('#resultView', { state: 'visible' });
 }
 
-/** 🌐 ⋯ 더보기 메뉴를 열고 항목을 누릅니다 (moreBackup · moreKiosk · moreQr · moreInstall). */
+/** 결과를 보는 중에 선생님용으로 바꿉니다 (확인 창에서 '확인'). */
+async function toTeacher(page) {
+    page.once('dialog', d => d.accept());
+    await page.click('#modeSwitch [data-mode=teacher]');
+}
+
+/** 🌐 메뉴를 열고 항목을 누릅니다 (moreBackup · moreKiosk · moreQr · moreInstall). */
 async function menu(page, itemId) {
     if (await page.locator('#moreMenu').isHidden()) await page.click('#btnMore');
     await page.click('#' + itemId);
@@ -46,4 +54,4 @@ async function unfoldAll(page) {
     for (let n = await folded.count(); n > 0; n = await folded.count()) await folded.first().click();
 }
 
-module.exports = { open, fillUser, submitUser, menu, setLang, unfold, unfoldAll };
+module.exports = { open, toTeacher, fillUser, submitUser, menu, setLang, unfold, unfoldAll };

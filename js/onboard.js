@@ -10,23 +10,23 @@ const Onboard = (() => {
     const SLIDES = {
         ko: [
             ['🎋', '별빛 통을 눌러 보세요', '맨 위 별빛 통을 톡 누르면 오늘의 점괘가 나와요. 행운의 색과 숫자도 알려 줘요.'],
-            ['⭐', '星 기질 탭에서 나를 만나요', '나를 닮은 자연물 캐릭터와 나의 강점을 볼 수 있어요. 친구 QR을 찍어 캐릭터 도감도 모아 봐요!'],
-            ['📝', '記 마음일기에 한 줄 남겨요', '오늘 기분을 고르고 한 줄을 쓰면 달력에 별빛 도장이 찍혀요. 기록은 이 기기에만 저장돼요.']
+            ['⭐', '기질 탭에서 나를 만나요', '나를 닮은 자연물 캐릭터와 나의 강점을 볼 수 있어요. 친구 QR을 찍어 캐릭터 도감도 모아 봐요!'],
+            ['📝', '마음일기에 한 줄 남겨요', '오늘 기분을 고르고 한 줄을 쓰면 달력에 별빛 도장이 찍혀요. 기록은 이 기기에만 저장돼요.']
         ],
         en: [
             ['🎋', 'Tap the star box', 'Tap the star box at the top to draw today’s luck. It also shows your lucky color and number.'],
-            ['⭐', 'Meet yourself in the 星 Nature tab', 'See the nature character that matches you and your strengths. Scan friends’ QR codes to collect characters!'],
-            ['📝', 'Write one line in the 記 Diary', 'Pick today’s mood and write a line to get a starlight stamp. Records stay only on this device.']
+            ['⭐', 'Meet yourself in the Nature tab', 'See the nature character that matches you and your strengths. Scan friends’ QR codes to collect characters!'],
+            ['📝', 'Write one line in the Diary', 'Pick today’s mood and write a line to get a starlight stamp. Records stay only on this device.']
         ],
         zh: [
             ['🎋', '点一下星光筒', '点一下最上面的星光筒，就能抽出今天的运气，还会告诉你幸运颜色和数字。'],
-            ['⭐', '在「星」气质页认识自己', '看看和你相像的自然角色和你的优点。扫描朋友的二维码，收集角色图鉴吧！'],
-            ['📝', '在「記」心情日记写一句', '选好今天的心情写一句话，日历上就会盖上星光印章。记录只保存在这台设备上。']
+            ['⭐', '在气质页认识自己', '看看和你相像的自然角色和你的优点。扫描朋友的二维码，收集角色图鉴吧！'],
+            ['📝', '在心情日记写一句', '选好今天的心情写一句话，日历上就会盖上星光印章。记录只保存在这台设备上。']
         ],
         vi: [
             ['🎋', 'Chạm vào hộp sao', 'Chạm vào hộp sao ở trên cùng để rút vận may hôm nay, kèm màu và số may mắn.'],
-            ['⭐', 'Gặp chính mình ở tab 星 Tính cách', 'Xem nhân vật thiên nhiên giống em và điểm mạnh của em. Quét mã QR của bạn để sưu tầm nhân vật!'],
-            ['📝', 'Viết một dòng ở 記 Nhật ký', 'Chọn tâm trạng hôm nay và viết một dòng để nhận dấu ánh sao. Dữ liệu chỉ lưu trên thiết bị này.']
+            ['⭐', 'Gặp chính mình ở tab Tính cách', 'Xem nhân vật thiên nhiên giống em và điểm mạnh của em. Quét mã QR của bạn để sưu tầm nhân vật!'],
+            ['📝', 'Viết một dòng ở Nhật ký', 'Chọn tâm trạng hôm nay và viết một dòng để nhận dấu ánh sao. Dữ liệu chỉ lưu trên thiết bị này.']
         ]
     };
     const BTN = {
