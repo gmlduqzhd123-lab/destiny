@@ -6,6 +6,7 @@ const storageDump = page => page.evaluate(() => JSON.stringify(Object.fromEntrie
 
 test('켜면 기억된 정보를 지우고, 결과를 봐도 이름·생일이 저장되지 않는다', async ({ page }) => {
     const errors = await open(page);
+    await page.check('#rememberMe');
     await submitUser(page, { name: '앞친구', birth: '2014.03.03' });
     expect(await storageDump(page)).toContain('앞친구');
 
@@ -63,6 +64,6 @@ test('해제 버튼은 짧게 누르면 꺼지지 않고, 2초 꾹 누르면 확
     await page.locator('#btnKioskOff').dispatchEvent('pointerdown');
     await page.clock.runFor(2100);
     await expect(page.locator('#kioskBar')).toBeHidden();
-    await expect(page.locator('#rememberMe')).toBeChecked();
+    await expect(page.locator('#rememberMe')).not.toBeChecked();
     expect(await page.evaluate(() => localStorage.getItem('starcompass_kiosk'))).toBeNull();
 });

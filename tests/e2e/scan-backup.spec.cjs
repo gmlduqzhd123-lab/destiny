@@ -63,6 +63,7 @@ test('도감 QR이 아닌 것을 찍으면 안내하고, 카메라가 없으면 
 
 test('기록을 파일로 내보내 새 기기에서 불러오면 일기·도감이 합쳐진다', async ({ page, browser }) => {
     const errors = await open(page);
+    await page.check('#rememberMe');
     await submitUser(page, { name: '옮기는친구', birth: '2015.05.05' });
     await page.click('[data-tab=journal]');
     await page.click('#ratingBtns [data-rating=good]');

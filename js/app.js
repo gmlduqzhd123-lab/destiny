@@ -37,6 +37,7 @@ const App = (() => {
         mode: 'student',
         eduTab: 'lunar',
         user: null,
+        remember: false,
         tone: 'gentle',
         profile: null,
         today: null,
@@ -490,7 +491,7 @@ const App = (() => {
         $('tabbar').style.display = 'flex';
         Tarot.setUser(Fortune.userKey(state.user), Engine.ymd(new Date()));
         if (typeof Dex !== 'undefined') Dex.setMine(state.profile.saju.day.stem.i);
-        if (!Kiosk.isOn()) Journal.recordVisit(Fortune.userKey(state.user), state.today.god.name, state.today.god.hanja, Fortune.average(state.today.scores));
+        if (!Kiosk.isOn()) Journal.recordVisit(Fortune.userKey(state.user), state.today.god.name, state.today.god.hanja, Fortune.average(state.today.scores), state.remember);
         state.compat = null;
         $('compatResult').style.display = 'none';
         $('reframeText').style.display = 'none';
@@ -586,13 +587,17 @@ const App = (() => {
             $('formError').textContent = r.error || '';
             if (r.error) return;
             state.user = r.user;
-            if ($('rememberMe').checked && !Kiosk.isOn()) store.set(STORE_USER, r.user);
+            state.remember = $('rememberMe').checked && !Kiosk.isOn();
+            store.setKeepPerson(state.remember);
+            if (state.remember) store.set(STORE_USER, r.user);
             else if (!Kiosk.isOn()) store.remove(STORE_USER);
             showResult();
         });
 
         $('btnQuick').addEventListener('click', () => {
             state.user = store.get(STORE_USER);
+            state.remember = true;
+            store.setKeepPerson(true);
             if (state.user) showResult(); else showForm();
         });
         $('btnEditInfo').addEventListener('click', showForm);
@@ -683,6 +688,7 @@ const App = (() => {
         const saved = Kiosk.isOn() ? null : store.get(STORE_USER);
         if (saved && saved.name && saved.birth && saved.gender && saved.mbti) {
             Form.fill(saved);
+            $('rememberMe').checked = true; // 이미 기억하기로 쓰던 사람은 그대로 이어집니다
             showWelcome(saved);
         }
         state.tone = store.get(STORE_TONE) === 'direct' ? 'direct' : 'gentle';

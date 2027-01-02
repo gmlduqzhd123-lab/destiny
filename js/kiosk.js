@@ -14,12 +14,16 @@ const Store = (() => {
     };
     const MEMORY_KEYS = [KEYS.user, KEYS.omikuji];
     let kiosk = false;
+    let keepPerson = true; // '기억하기'를 끄고 들어오면 false — 이름·생일이 담기는 점괘 칸을 메모리에만 둡니다.
     let memory = {};
 
-    const inMemory = key => kiosk && MEMORY_KEYS.includes(key);
+    const inMemory = key => (kiosk && MEMORY_KEYS.includes(key)) || (!keepPerson && key === KEYS.omikuji);
 
     function get(key) {
-        if (inMemory(key)) return key in memory ? memory[key] : null;
+        if (inMemory(key)) {
+            if (key in memory) return memory[key];
+            if (kiosk) return null;
+        }
         try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
     }
 
@@ -52,7 +56,7 @@ const Store = (() => {
         try { localStorage.removeItem(KEYS.user); localStorage.removeItem(KEYS.omikuji); } catch (e) { /* 무시 */ }
     }
 
-    return { KEYS, get, set, remove, readKioskFlag, setKiosk, forgetPerson, clearMemory: () => { memory = {}; }, isKiosk: () => kiosk };
+    return { KEYS, get, set, remove, readKioskFlag, setKiosk, forgetPerson, setKeepPerson: on => { keepPerson = !!on; }, clearMemory: () => { memory = {}; }, isKiosk: () => kiosk };
 })();
 
 const Kiosk = (() => {
@@ -91,7 +95,6 @@ const Kiosk = (() => {
         if (!window.confirm('공용 기기 모드를 끌까요? 끄면 다시 정보를 기기에 기억할 수 있어요.')) return;
         Store.setKiosk(false, true);
         apply();
-        $('rememberMe').checked = true;
         UI.toast('공용 기기 모드를 껐어요.');
     }
 
@@ -99,7 +102,7 @@ const Kiosk = (() => {
     function nextPerson(reason) {
         Store.clearMemory();
         App.clearPerson();
-        Form.reset(!Store.isKiosk());
+        Form.reset();
         $('memoText').value = '';
         const q = $('tarotQuestion');
         if (q.value) { q.value = ''; q.dispatchEvent(new Event('change')); }

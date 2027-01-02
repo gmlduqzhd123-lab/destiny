@@ -45,7 +45,7 @@ test('no invitation autofill remains; sharing invitation does not read the user 
     assert.doesNotMatch(handler, /state\.user|\.name|\.birth|\.gender|\.mbti/);
     assert.doesNotMatch(app, /state\.invite|readInvite/);
     assert.match(app, /inviteBanner'\)\.textContent/);
-    assert.match(html, /id="rememberMe" checked/);
+    assert.match(html, /id="rememberMe">/); // 처음에는 꺼져 있다
 });
 
 test('manual compatibility and user keys exactly match previous revision', () => {

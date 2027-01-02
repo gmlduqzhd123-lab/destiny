@@ -19,8 +19,12 @@ const Journal = (() => {
         try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch (e) { return false; }
     }
 
+    // '기억하기'를 끈 사람의 오늘 방문 — 저장 칸 이름에 이름·생일이 들어가므로 기기에 쓰지 않고 화면에만 보여 줍니다.
+    let unsaved = null;
+
     function entries(userKey) {
-        return loadAll()[userKey] || {};
+        const saved = loadAll()[userKey] || {};
+        return unsaved && unsaved.userKey === userKey ? { ...saved, [unsaved.ymd]: unsaved.rec } : saved;
     }
 
     function update(userKey, ymd, patch) {
@@ -115,13 +119,20 @@ const Journal = (() => {
         renderToday();
     }
 
-    function recordVisit(userKey, godName, godHanja, avg) {
+    /** keep: '기억하기'를 켰는지. 꺼져 있어도 이미 일기를 쌓아 온 사람은 그대로 이어서 기록합니다. */
+    function recordVisit(userKey, godName, godHanja, avg, keep = true) {
         view.userKey = userKey;
         const now = new Date();
         view.year = now.getFullYear();
         view.month = now.getMonth();
         view.selected = toYmd(now);
-        update(userKey, toYmd(now), { god: godName, hanja: godHanja, avg });
+        const rec = { god: godName, hanja: godHanja, avg };
+        if (keep || loadAll()[userKey]) {
+            unsaved = null;
+            update(userKey, toYmd(now), rec);
+        } else {
+            unsaved = { userKey, ymd: toYmd(now), rec };
+        }
         render();
     }
 
@@ -147,7 +158,8 @@ const Journal = (() => {
         }));
         $('btnMemoSave').addEventListener('click', () => {
             const on = document.querySelector('#ratingBtns button.on');
-            const ok = update(view.userKey, toYmd(new Date()), { memo: $('memoText').value.trim().slice(0, 200), rating: on ? on.dataset.rating : null });
+            const ok = update(view.userKey, toYmd(new Date()), { ...(unsaved && unsaved.userKey === view.userKey ? unsaved.rec : {}), memo: $('memoText').value.trim().slice(0, 200), rating: on ? on.dataset.rating : null });
+            if (ok) unsaved = null;
             view.selected = toYmd(new Date());
             render();
             onSaved(ok);

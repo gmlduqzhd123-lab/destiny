@@ -243,9 +243,8 @@ const Form = (() => {
     }
 
     /** 다음 사람이 앞 사람의 입력을 볼 수 없도록 입력 칸을 모두 비웁니다. */
-    function reset(remember) {
-        $('fortuneForm').reset();
-        $('rememberMe').checked = remember;
+    function reset() {
+        $('fortuneForm').reset(); // '기억하기'도 기본값(꺼짐)으로 돌아갑니다
         setCal('solar');
         setGender('');
         setMbti('');
