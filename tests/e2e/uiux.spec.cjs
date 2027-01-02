@@ -151,7 +151,9 @@ test('넓은 화면: 메뉴가 결과 위쪽에 붙고, 오른쪽 첫 카드는 
         const b = document.querySelector('#tabbar').getBoundingClientRect(), w = document.querySelector('#resultView').getBoundingClientRect();
         return { top: b.top, above: b.bottom <= w.top + 1 };
     });
-    expect((await nav()).above).toBe(true);
+    // 결과를 열면 화면이 부드럽게 위로 올라가므로, 다 올라온 뒤의 위치를 봅니다
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect.poll(async () => (await nav()).above).toBe(true);
     await expect(page.locator('[data-fold=themes] .fold-btn')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#textLove')).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
